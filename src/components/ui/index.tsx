@@ -1,0 +1,236 @@
+import React, { useState } from 'react';
+import { ArrowUpDown, Search, ChevronLeft, ChevronRight, ArrowUp, ArrowDown, Plus, Minus } from 'lucide-react';
+import { motion } from 'motion/react';
+
+export function Card({ children, className = '' }: { children: React.ReactNode, className?: string }) {
+  return (
+    <motion.div 
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+      className={`bg-[var(--theme-card)] border border-[var(--theme-border)] rounded-2xl shadow-sm hover:shadow-md transition-shadow overflow-hidden ${className}`}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function CardHeader({ children, className = '' }: { children: React.ReactNode, className?: string }) {
+  return <div className={`px-6 py-5 border-b border-[var(--theme-border)]/50 ${className}`}>{children}</div>;
+}
+
+export function CardTitle({ children, className = '' }: { children: React.ReactNode, className?: string }) {
+  return <h2 className={`font-display text-xl font-semibold tracking-tight ${className}`}>{children}</h2>;
+}
+
+export function CardContent({ children, className = '' }: { children: React.ReactNode, className?: string }) {
+  return <div className={`p-6 ${className}`}>{children}</div>;
+}
+
+export function Button({ children, onClick, className = '', variant = 'primary', title }: { children: React.ReactNode, onClick?: () => void, className?: string, variant?: 'primary' | 'success' | 'outline' | 'ghost', title?: string }) {
+  const baseStyle = "inline-flex items-center justify-center px-4 py-2.5 rounded-xl font-medium transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[var(--theme-bg)] focus:ring-[var(--theme-accent)] active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none";
+  const variants = {
+    primary: "bg-[var(--theme-accent)] text-white shadow-sm hover:opacity-90 hover:shadow-md",
+    success: "bg-emerald-600 text-white shadow-sm hover:bg-emerald-700 hover:shadow-md",
+    outline: "border border-[var(--theme-border)] bg-transparent hover:bg-[var(--theme-border)]/30 text-[var(--theme-fg)]",
+    ghost: "bg-transparent text-[var(--theme-fg)] hover:bg-[var(--theme-bg)]/50 border-transparent"
+  };
+  return (
+    <button onClick={onClick} className={`${baseStyle} ${variants[variant]} ${className}`} title={title}>
+      {children}
+    </button>
+  );
+}
+
+export function Input({ value, onChange, placeholder, type = "text", label }: { value: string | number, onChange: (val: string) => void, placeholder?: string, type?: string, label?: string }) {
+  const handleIncrement = () => {
+    const num = parseFloat(String(value)) || 0;
+    onChange(String(num + 1));
+  };
+  const handleDecrement = () => {
+    const num = parseFloat(String(value)) || 0;
+    onChange(String(num - 1));
+  };
+
+  return (
+    <div className="flex flex-col gap-1.5 w-full">
+      {label && <label className="text-sm font-medium text-[var(--theme-muted)]">{label}</label>}
+      <div className="relative flex items-center">
+        {type === 'number' && (
+          <button
+            onClick={handleDecrement}
+            className="absolute left-2 w-7 h-7 flex items-center justify-center rounded-lg bg-[var(--theme-card)] border border-[var(--theme-border)] text-[var(--theme-muted)] hover:text-[var(--theme-fg)] hover:border-[var(--theme-accent)]/50 transition-colors z-10"
+            type="button"
+          >
+            <Minus size={14} />
+          </button>
+        )}
+        <input 
+          type={type}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          className={`w-full px-4 py-2.5 border border-[var(--theme-border)] rounded-xl bg-[var(--theme-bg)]/50 font-mono text-sm focus:outline-none focus:border-[var(--theme-accent)] focus:ring-1 focus:ring-[var(--theme-accent)] transition-all placeholder:text-[var(--theme-muted)]/50 ${type === 'number' ? 'px-11 text-center' : ''}`}
+        />
+        {type === 'number' && (
+          <button
+            onClick={handleIncrement}
+            className="absolute right-2 w-7 h-7 flex items-center justify-center rounded-lg bg-[var(--theme-card)] border border-[var(--theme-border)] text-[var(--theme-muted)] hover:text-[var(--theme-fg)] hover:border-[var(--theme-accent)]/50 transition-colors z-10"
+            type="button"
+          >
+            <Plus size={14} />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function Table({ headers, rows, onRowClick }: { headers: string[], rows: (string | number)[][], onRowClick?: (row: (string | number)[]) => void }) {
+  const [sortCol, setSortCol] = useState<number | null>(null);
+  const [sortAsc, setSortAsc] = useState<boolean>(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+
+  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchQuery(e.target.value);
+    setCurrentPage(1);
+  };
+
+  const handleSort = (colIndex: number) => {
+    if (sortCol === colIndex) {
+      if (sortAsc) {
+        setSortAsc(false);
+      } else {
+        setSortCol(null);
+        setSortAsc(true);
+      }
+    } else {
+      setSortCol(colIndex);
+      setSortAsc(true);
+    }
+  };
+
+  const filteredRows = rows.filter(row => 
+    row.some(cell => String(cell).toLowerCase().includes(searchQuery.toLowerCase()))
+  );
+
+  const sortedRows = [...filteredRows].sort((a, b) => {
+    if (sortCol === null) return 0;
+    const aVal = a[sortCol];
+    const bVal = b[sortCol];
+    
+    if (typeof aVal === 'number' && typeof bVal === 'number') {
+      return sortAsc ? aVal - bVal : bVal - aVal;
+    }
+    
+    const aStr = String(aVal).toLowerCase();
+    const bStr = String(bVal).toLowerCase();
+    
+    if (aStr < bStr) return sortAsc ? -1 : 1;
+    if (aStr > bStr) return sortAsc ? 1 : -1;
+    return 0;
+  });
+
+  const totalPages = Math.ceil(sortedRows.length / itemsPerPage) || 1;
+  const paginatedRows = sortedRows.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
+  return (
+    <div className="space-y-4">
+      <div className="relative max-w-sm">
+        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+          <Search size={16} className="text-[var(--theme-muted)]" />
+        </div>
+        <input 
+          type="text"
+          value={searchQuery}
+          onChange={handleSearch}
+          placeholder="Search..."
+          className="w-full pl-10 pr-4 py-2 border border-[var(--theme-border)] rounded-xl bg-[var(--theme-bg)]/50 text-sm focus:outline-none focus:border-[var(--theme-accent)] focus:ring-1 focus:ring-[var(--theme-accent)] transition-all placeholder:text-[var(--theme-muted)]/50"
+        />
+      </div>
+
+      <div className="overflow-x-auto w-full rounded-xl border border-[var(--theme-border)] bg-[var(--theme-card)]">
+        <table className="w-full text-left border-collapse">
+          <thead>
+            <tr>
+              {headers.map((h, i) => (
+                <th 
+                  key={i} 
+                  className="px-4 py-3 border-b border-[var(--theme-border)] bg-[var(--theme-bg)]/50 text-xs font-semibold text-[var(--theme-muted)] uppercase tracking-wider cursor-pointer hover:bg-[var(--theme-border)]/30 transition-colors select-none group"
+                  onClick={() => handleSort(i)}
+                >
+                  <div className="flex items-center gap-2">
+                    {h}
+                    <span className="flex items-center justify-center w-4 h-4 rounded group-hover:bg-[var(--theme-border)]/50 transition-colors">
+                      {sortCol === i ? (
+                        sortAsc ? <ArrowUp size={14} className="text-[var(--theme-accent)]" /> : <ArrowDown size={14} className="text-[var(--theme-accent)]" />
+                      ) : (
+                        <ArrowUpDown size={14} className="opacity-30 group-hover:opacity-100" />
+                      )}
+                    </span>
+                  </div>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[var(--theme-border)]">
+            {paginatedRows.length > 0 ? (
+              paginatedRows.map((row, i) => (
+                <tr 
+                  key={i} 
+                  className={`hover:bg-[var(--theme-bg)]/50 transition-colors group ${onRowClick ? 'cursor-pointer' : ''}`}
+                  onClick={() => onRowClick && onRowClick(row)}
+                >
+                  {row.map((cell, j) => (
+                    <td key={j} className="px-4 py-3 text-sm font-medium">
+                      {j === 2 || j === 3 ? (
+                        <span className="font-mono text-[var(--theme-accent)]">
+                          {typeof cell === 'number' ? cell.toLocaleString('en-US') : cell}
+                        </span>
+                      ) : (
+                        cell
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={headers.length} className="px-4 py-8 text-center text-[var(--theme-muted)] text-sm">
+                  No results found
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      
+      <div className="flex items-center justify-between px-2">
+        <span className="text-sm text-[var(--theme-muted)]">
+          Showing {Math.min((currentPage - 1) * itemsPerPage + 1, sortedRows.length)} to {Math.min(currentPage * itemsPerPage, sortedRows.length)} of {sortedRows.length} entries
+        </span>
+        <div className="flex items-center gap-2">
+          <Button 
+            variant="outline" 
+            onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+            className="!px-3 !py-1.5 min-w-[36px]"
+          >
+            <ChevronLeft size={16} />
+          </Button>
+          <span className="text-sm font-medium px-2">
+            Page {currentPage} of {totalPages}
+          </span>
+          <Button 
+            variant="outline" 
+            onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+            className="!px-3 !py-1.5 min-w-[36px]"
+          >
+            <ChevronRight size={16} />
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
