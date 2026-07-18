@@ -252,7 +252,7 @@ export function ScoreTab({ data, loading, error, isContributor }: { data: ScoreD
             <Input label={t('viewer.calc.score.duration')} type="number" value={vDurRppm} onChange={setVDurRppm} />
             <Input label={t('viewer.calc.score.score')} type="number" value={vScoreRppm} onChange={setVScoreRppm} />
             {vRppm !== null && (
-              <div className="mt-4 p-4 bg-purple-500/10 text-purple-700 dark:text-purple-400 rounded-xl border border-purple-500/20 font-medium flex items-center justify-between">
+              <div className="mt-4 p-4 bg-purple-500/10 dark:bg-purple-500/15 text-purple-800 dark:text-purple-300 rounded-xl border border-purple-500/20 dark:border-purple-500/30 font-medium flex items-center justify-between">
                 <span>{t('viewer.calc.score.result_rppm')}</span>
                 <span className="font-display font-bold text-xl">{vRppm.toLocaleString('en-US')}</span>
               </div>
@@ -271,7 +271,7 @@ export function ScoreTab({ data, loading, error, isContributor }: { data: ScoreD
             <Input label={t('viewer.calc.score.duration')} type="number" value={vDurExp} onChange={setVDurExp} />
             <Input label={t('viewer.calc.score.rppm')} type="number" value={vRppmExp} onChange={setVRppmExp} />
             {vExpScore !== null && (
-              <div className="mt-4 p-4 bg-blue-500/10 text-blue-700 dark:text-blue-400 rounded-xl border border-blue-500/20 font-medium flex items-center justify-between">
+              <div className="mt-4 p-4 bg-blue-500/10 dark:bg-blue-500/15 text-blue-800 dark:text-blue-300 rounded-xl border border-blue-500/20 dark:border-blue-500/30 font-medium flex items-center justify-between">
                 <span>{t('viewer.calc.score.result_exp')}</span>
                 <span className="font-display font-bold text-xl">{vExpScore.toLocaleString('en-US')}</span>
               </div>
@@ -290,7 +290,7 @@ export function ScoreTab({ data, loading, error, isContributor }: { data: ScoreD
             <Input label={t('viewer.calc.score.score')} type="number" value={vScoreDur} onChange={setVScoreDur} />
             <Input label={t('viewer.calc.score.rppm')} type="number" value={vRppmDur} onChange={setVRppmDur} />
             {vExpDur !== null && (
-              <div className="mt-4 p-4 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 rounded-xl border border-emerald-500/20 font-medium flex items-center justify-between">
+              <div className="mt-4 p-4 bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 rounded-xl border border-emerald-500/20 dark:border-emerald-500/30 font-medium flex items-center justify-between">
                 <span>{t('viewer.calc.score.result_dur')}</span>
                 <span className="font-display font-bold text-xl">{parseFloat(vExpDur).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} mins</span>
               </div>

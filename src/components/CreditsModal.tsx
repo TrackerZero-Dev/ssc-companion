@@ -53,6 +53,10 @@ export function CreditsModal({ isOpen, onClose }: { isOpen: boolean, onClose: ()
                 <div className="p-4 bg-[var(--theme-bg)] rounded-xl border border-[var(--theme-border)] flex flex-col gap-2 font-medium">
                   <div className="flex items-center gap-2">
                     <div className="w-1.5 h-1.5 rounded-full bg-[var(--theme-accent)]" />
+                    Zae Simpson
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-1.5 h-1.5 rounded-full bg-[var(--theme-accent)]" />
                     u/AxeCell97
                   </div>
                   <div className="flex items-center gap-2">
