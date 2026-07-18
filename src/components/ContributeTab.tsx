@@ -63,11 +63,11 @@ export function ContributeTab() {
             <ul className="space-y-3">
               <li className="flex items-start gap-3 text-sm text-[var(--theme-fg)]">
                 <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-accent)] mt-1.5 shrink-0" />
-                <span><strong className="text-[var(--theme-fg)] font-semibold">Coin Farming:</strong> Duration, Total Coins.</span>
+                <span><strong className="text-[var(--theme-fg)] font-semibold">Coin Farming:</strong> Surfer Name, Board Name, Duration, Total Coins.</span>
               </li>
               <li className="flex items-start gap-3 text-sm text-[var(--theme-fg)]">
                 <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-accent)] mt-1.5 shrink-0" />
-                <span><strong className="text-[var(--theme-fg)] font-semibold">Score Farming:</strong> Duration, Final Score, Surfer Level, Board Level, Stars Collected, Global Bonus %.</span>
+                <span><strong className="text-[var(--theme-fg)] font-semibold">Score Farming:</strong> Surfer Name & Level, Board Name & Level, Stars Collected, Global Bonus %, Duration, Final Score.</span>
               </li>
             </ul>
           </div>
