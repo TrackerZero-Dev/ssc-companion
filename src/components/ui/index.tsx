@@ -43,20 +43,89 @@ export function Button({ children, onClick, className = '', variant = 'primary',
 }
 
 export function Input({ value, onChange, placeholder, type = "text", label }: { value: string | number, onChange: (val: string) => void, placeholder?: string, type?: string, label?: string }) {
+  const formatNumberWithCommas = (val: string): string => {
+    if (!val) return '';
+    const parts = val.split('.');
+    const integerPart = parts[0];
+    
+    let formattedInteger = integerPart;
+    if (integerPart !== '') {
+      const parsedInt = parseInt(integerPart, 10);
+      if (!isNaN(parsedInt)) {
+        formattedInteger = parsedInt.toLocaleString('en-US');
+        if (integerPart.startsWith('0') && integerPart.length > 1) {
+          formattedInteger = integerPart;
+        }
+      }
+    }
+    
+    if (parts.length > 1) {
+      return formattedInteger + '.' + parts.slice(1).join('');
+    }
+    return formattedInteger;
+  };
+
   const handleIncrement = () => {
-    const num = parseFloat(String(value)) || 0;
+    const num = parseFloat(String(value).replace(/,/g, '')) || 0;
     onChange(String(num + 1));
   };
   const handleDecrement = () => {
-    const num = parseFloat(String(value)) || 0;
+    const num = parseFloat(String(value).replace(/,/g, '')) || 0;
     onChange(String(num - 1));
+  };
+
+  const isNumeric = type === 'number';
+  const displayValue = isNumeric ? formatNumberWithCommas(String(value)) : String(value);
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (isNumeric) {
+      const target = e.target;
+      const originalValue = target.value;
+      const originalCursorPos = target.selectionStart || 0;
+
+      // Strip all commas to get the raw clean value
+      const rawVal = originalValue.replace(/,/g, '');
+      const cleanVal = rawVal.replace(/[^0-9.]/g, '');
+      
+      // Only allow one decimal point
+      const parts = cleanVal.split('.');
+      const finalVal = parts.length > 2 ? parts[0] + '.' + parts.slice(1).join('') : cleanVal;
+
+      onChange(finalVal);
+
+      // Schedule cursor restoration right after React updates the DOM
+      requestAnimationFrame(() => {
+        if (!target) return;
+        const formattedNew = formatNumberWithCommas(finalVal);
+        
+        // Find where the cursor should be based on digits count before cursor
+        const unformattedValueBeforeCursor = originalValue.slice(0, originalCursorPos).replace(/,/g, '');
+        const digitsBeforeCursor = unformattedValueBeforeCursor.replace(/[^0-9.]/g, '').length;
+
+        let newCursorPos = 0;
+        let digitsCount = 0;
+        for (let i = 0; i < formattedNew.length; i++) {
+          if (digitsCount === digitsBeforeCursor) {
+            break;
+          }
+          if (formattedNew[i] !== ',') {
+            digitsCount++;
+          }
+          newCursorPos = i + 1;
+        }
+
+        target.setSelectionRange(newCursorPos, newCursorPos);
+      });
+    } else {
+      onChange(e.target.value);
+    }
   };
 
   return (
     <div className="flex flex-col gap-1.5 w-full">
       {label && <label className="text-sm font-medium text-[var(--theme-muted)]">{label}</label>}
       <div className="relative flex items-center">
-        {type === 'number' && (
+        {isNumeric && (
           <button
             onClick={handleDecrement}
             className="absolute left-2 w-7 h-7 flex items-center justify-center rounded-lg bg-[var(--theme-card)] border border-[var(--theme-border)] text-[var(--theme-muted)] hover:text-[var(--theme-fg)] hover:border-[var(--theme-accent)]/50 transition-colors z-10"
@@ -66,13 +135,13 @@ export function Input({ value, onChange, placeholder, type = "text", label }: { 
           </button>
         )}
         <input 
-          type={type}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
+          type="text"
+          value={displayValue}
+          onChange={handleInputChange}
           placeholder={placeholder}
-          className={`w-full px-4 py-2.5 border border-[var(--theme-border)] rounded-xl bg-[var(--theme-bg)]/50 font-mono text-sm focus:outline-none focus:border-[var(--theme-accent)] focus:ring-1 focus:ring-[var(--theme-accent)] transition-all placeholder:text-[var(--theme-muted)]/50 ${type === 'number' ? 'px-11 text-center' : ''}`}
+          className={`w-full px-4 py-2.5 border border-[var(--theme-border)] rounded-xl bg-[var(--theme-bg)]/50 font-mono text-sm focus:outline-none focus:border-[var(--theme-accent)] focus:ring-1 focus:ring-[var(--theme-accent)] transition-all placeholder:text-[var(--theme-muted)]/50 ${isNumeric ? 'px-11 text-center' : ''}`}
         />
-        {type === 'number' && (
+        {isNumeric && (
           <button
             onClick={handleIncrement}
             className="absolute right-2 w-7 h-7 flex items-center justify-center rounded-lg bg-[var(--theme-card)] border border-[var(--theme-border)] text-[var(--theme-muted)] hover:text-[var(--theme-fg)] hover:border-[var(--theme-accent)]/50 transition-colors z-10"

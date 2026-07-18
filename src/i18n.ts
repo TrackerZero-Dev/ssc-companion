@@ -55,11 +55,14 @@ const resources = {
       
       "viewer.calc.coin.cpm_title": "Calculate Run CPM",
       "viewer.calc.coin.exp_title": "Calculate Expected Coins",
+      "viewer.calc.coin.dur_title": "Calculate Expected Duration",
       "viewer.calc.coin.duration": "Run Duration (Mins)",
       "viewer.calc.coin.coins": "Total Coins",
+      "viewer.calc.coin.target_coins": "Target Coins",
       "viewer.calc.coin.cpm": "CPM",
       "viewer.calc.coin.result_cpm": "Resulting CPM:",
       "viewer.calc.coin.result_exp": "Expected Coins:",
+      "viewer.calc.coin.result_dur": "Expected Duration:",
 
       "viewer.calc.score.rppm_title": "Calculate Run RPPM",
       "viewer.calc.score.exp_title": "Calculate Expected Score",

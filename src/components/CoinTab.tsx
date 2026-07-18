@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'motion/react';
 import { Card, CardHeader, CardTitle, CardContent, Input, Button, Table } from './ui/index';
 import { CoinData } from '../utils/fandomApi';
-import { Calculator, Coins, Copy, Code, ListPlus, Wand2, Plus, ArrowRight, ExternalLink } from 'lucide-react';
+import { Calculator, Coins, Copy, Code, ListPlus, Wand2, Plus, ArrowRight, ExternalLink, Clock } from 'lucide-react';
 import { useToast } from '../contexts/ToastContext';
 
 export function CoinTab({ data, loading, error, isContributor }: { data: CoinData[], loading: boolean, error: string | null, isContributor: boolean }) {
@@ -28,6 +28,8 @@ export function CoinTab({ data, loading, error, isContributor }: { data: CoinDat
   const [vDurationExp, setVDurationExp] = useState<string>('');
   const [vCoins, setVCoins] = useState<string>('');
   const [vTargetCpm, setVTargetCpm] = useState<string>('');
+  const [vTargetCoinsDur, setVTargetCoinsDur] = useState<string>('');
+  const [vTargetCpmDur, setVTargetCpmDur] = useState<string>('');
 
   const parseCode = () => {
     setParseError(false);
@@ -98,14 +100,22 @@ export function CoinTab({ data, loading, error, isContributor }: { data: CoinDat
     return null;
   };
 
+  const calcViewerDur = () => {
+    const c = parseFloat(vTargetCoinsDur);
+    const target = parseFloat(vTargetCpmDur);
+    if (!isNaN(c) && !isNaN(target) && target > 0) return (c / target).toFixed(1);
+    return null;
+  };
+
   const vCpm = calcViewerCpm();
   const vExp = calcViewerExp();
+  const vDur = calcViewerDur();
 
   return (
     <div className="space-y-6">
       
       {/* Viewer Calculators */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card>
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
@@ -139,6 +149,25 @@ export function CoinTab({ data, loading, error, isContributor }: { data: CoinDat
               <div className="mt-4 p-4 bg-blue-500/10 text-blue-700 dark:text-blue-400 rounded-xl border border-blue-500/20 font-medium flex items-center justify-between">
                 <span>{t('viewer.calc.coin.result_exp')}</span>
                 <span className="font-display font-bold text-xl">{vExp.toLocaleString('en-US')}</span>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Clock size={18} className="text-[var(--theme-accent)]" />
+              {t('viewer.calc.coin.dur_title')}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Input label={t('viewer.calc.coin.target_coins')} type="number" value={vTargetCoinsDur} onChange={setVTargetCoinsDur} />
+            <Input label={t('viewer.calc.coin.cpm')} type="number" value={vTargetCpmDur} onChange={setVTargetCpmDur} />
+            {vDur !== null && (
+              <div className="mt-4 p-4 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 rounded-xl border border-emerald-500/20 font-medium flex items-center justify-between">
+                <span>{t('viewer.calc.coin.result_dur')}</span>
+                <span className="font-display font-bold text-xl">{parseFloat(vDur).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} mins</span>
               </div>
             )}
           </CardContent>
@@ -270,6 +299,7 @@ export function CoinTab({ data, loading, error, isContributor }: { data: CoinDat
               onRowClick={(row) => {
                 const [rSurfer, rBoard, rCpm, rRuns] = row;
                 setVTargetCpm(String(rCpm));
+                setVTargetCpmDur(String(rCpm));
                 if (isContributor) {
                   setSurfer(String(rSurfer));
                   setBoard(String(rBoard));

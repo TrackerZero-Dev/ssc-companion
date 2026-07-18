@@ -224,9 +224,9 @@ export function ScoreTab({ data, loading, error, isContributor }: { data: ScoreD
     <div className="space-y-6">
 
       {/* Viewer Calculators */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Base stats shared across calculators */}
-        <Card className="md:col-span-2 border-[var(--theme-accent)] shadow-[0_0_15px_rgba(var(--theme-accent-rgb),0.05)]">
+        <Card className="md:col-span-3 border-[var(--theme-accent)] shadow-[0_0_15px_rgba(var(--theme-accent-rgb),0.05)]">
           <CardHeader className="bg-[var(--theme-bg)]/50">
             <CardTitle className="text-lg flex items-center gap-2">
               <Settings2 size={18} className="text-[var(--theme-accent)]" />
@@ -279,20 +279,20 @@ export function ScoreTab({ data, loading, error, isContributor }: { data: ScoreD
           </CardContent>
         </Card>
 
-        <Card className="md:col-span-2">
+        <Card>
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
               <Clock size={18} className="text-[var(--theme-accent)]" />
               {t('viewer.calc.score.dur_title')}
             </CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <CardContent className="space-y-4">
             <Input label={t('viewer.calc.score.score')} type="number" value={vScoreDur} onChange={setVScoreDur} />
             <Input label={t('viewer.calc.score.rppm')} type="number" value={vRppmDur} onChange={setVRppmDur} />
             {vExpDur !== null && (
-              <div className="md:col-span-2 mt-2 p-4 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 rounded-xl border border-emerald-500/20 font-medium flex items-center justify-between">
+              <div className="mt-4 p-4 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 rounded-xl border border-emerald-500/20 font-medium flex items-center justify-between">
                 <span>{t('viewer.calc.score.result_dur')}</span>
-                <span className="font-display font-bold text-xl">{vExpDur} mins</span>
+                <span className="font-display font-bold text-xl">{parseFloat(vExpDur).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} mins</span>
               </div>
             )}
           </CardContent>
