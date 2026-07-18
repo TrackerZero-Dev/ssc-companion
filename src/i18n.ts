@@ -108,6 +108,7 @@ const resources = {
       "calc.coin.calculate": "Add & Update Data",
       "calc.coin.lua": "4. Updated Lua Code",
       "calc.coin.copy": "Copy to Clipboard",
+      "btn.gototop": "Go to Top"
     }
   }
 };

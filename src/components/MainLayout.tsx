@@ -5,7 +5,7 @@ import { InfoTab } from './InfoTab';
 import { CoinTab } from './CoinTab';
 import { ScoreTab } from './ScoreTab';
 import { ContributeTab } from './ContributeTab';
-import { Moon, Sun, Info } from 'lucide-react';
+import { Moon, Sun, Info, ChevronUp } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { CreditsModal } from './CreditsModal';
 import { useToast } from '../contexts/ToastContext';
@@ -34,6 +34,24 @@ export function MainLayout() {
   const { addToast } = useToast();
   
   const { coinData, scoreData, loading, error } = useFandomData();
+
+  const [showGoToTop, setShowGoToTop] = useState(false);
+
+  const handleGoToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 300) {
+        setShowGoToTop(true);
+      } else {
+        setShowGoToTop(false);
+      }
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   useEffect(() => {
     const savedLang = localStorage.getItem('farming_app_lang');
@@ -92,7 +110,7 @@ export function MainLayout() {
       <header className="bg-[var(--theme-card)]/80 backdrop-blur-xl border-b border-[var(--theme-border)]/50 shadow-sm sticky top-0 z-50 transition-colors">
         <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
           <h1 
-            className="font-display text-xl sm:text-2xl font-bold bg-gradient-to-r from-[var(--theme-accent)] to-blue-500 dark:to-yellow-300 bg-clip-text text-transparent cursor-pointer select-none tracking-tight hover:opacity-80 transition-opacity"
+            className="font-display text-xl sm:text-2xl font-bold bg-gradient-to-r from-[var(--theme-accent)] to-blue-500 dark:to-yellow-300 bg-clip-text text-transparent cursor-pointer select-none tracking-tight hover:opacity-80 transition-opacity flex items-center gap-1.5"
             onClick={handleHeaderClick}
           >
             {t('app.title')}
@@ -154,6 +172,18 @@ export function MainLayout() {
       </main>
       
       <CreditsModal isOpen={isCreditsOpen} onClose={() => setIsCreditsOpen(false)} />
+
+      <button
+        onClick={handleGoToTop}
+        className={`fixed bottom-6 right-6 z-50 p-3.5 rounded-full shadow-lg border flex items-center justify-center cursor-pointer transition-all duration-300 ease-out transform ${
+          showGoToTop 
+            ? 'opacity-100 translate-y-0 pointer-events-auto scale-100' 
+            : 'opacity-0 translate-y-3 pointer-events-none scale-90'
+        } bg-[var(--theme-card)] border-[var(--theme-border)] text-[var(--theme-fg)] hover:bg-[var(--theme-bg)] shadow-black/10 hover:scale-105 active:scale-95`}
+        title={t('btn.gototop')}
+      >
+        <ChevronUp size={22} />
+      </button>
     </div>
   );
 }

@@ -244,17 +244,17 @@ export function ScoreTab({ data, loading, error, isContributor }: { data: ScoreD
         <Card>
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
-              <Calculator size={18} className="text-[var(--theme-accent)]" />
-              {t('viewer.calc.score.rppm_title')}
+              <Clock size={18} className="text-[var(--theme-accent)]" />
+              {t('viewer.calc.score.dur_title')}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Input label={t('viewer.calc.score.duration')} type="number" value={vDurRppm} onChange={setVDurRppm} />
-            <Input label={t('viewer.calc.score.score')} type="number" value={vScoreRppm} onChange={setVScoreRppm} />
-            {vRppm !== null && (
-              <div className="mt-4 p-4 bg-[var(--theme-purple-bg)] text-[var(--theme-purple-text)] rounded-xl border border-[var(--theme-purple-border)] font-medium flex items-center justify-between">
-                <span>{t('viewer.calc.score.result_rppm')}</span>
-                <span className="font-display font-bold text-xl">{vRppm.toLocaleString('en-US')}</span>
+            <Input label={t('viewer.calc.score.score')} type="number" value={vScoreDur} onChange={setVScoreDur} />
+            <Input label={t('viewer.calc.score.rppm')} type="number" value={vRppmDur} onChange={setVRppmDur} />
+            {vExpDur !== null && (
+              <div className="mt-4 p-4 bg-[var(--theme-emerald-bg)] text-[var(--theme-emerald-text)] rounded-xl border border-[var(--theme-emerald-border)] font-medium flex items-center justify-between">
+                <span>{t('viewer.calc.score.result_dur')}</span>
+                <span className="font-display font-bold text-xl">{parseFloat(vExpDur).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} mins</span>
               </div>
             )}
           </CardContent>
@@ -282,17 +282,17 @@ export function ScoreTab({ data, loading, error, isContributor }: { data: ScoreD
         <Card>
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
-              <Clock size={18} className="text-[var(--theme-accent)]" />
-              {t('viewer.calc.score.dur_title')}
+              <Calculator size={18} className="text-[var(--theme-accent)]" />
+              {t('viewer.calc.score.rppm_title')}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Input label={t('viewer.calc.score.score')} type="number" value={vScoreDur} onChange={setVScoreDur} />
-            <Input label={t('viewer.calc.score.rppm')} type="number" value={vRppmDur} onChange={setVRppmDur} />
-            {vExpDur !== null && (
-              <div className="mt-4 p-4 bg-[var(--theme-emerald-bg)] text-[var(--theme-emerald-text)] rounded-xl border border-[var(--theme-emerald-border)] font-medium flex items-center justify-between">
-                <span>{t('viewer.calc.score.result_dur')}</span>
-                <span className="font-display font-bold text-xl">{parseFloat(vExpDur).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} mins</span>
+            <Input label={t('viewer.calc.score.duration')} type="number" value={vDurRppm} onChange={setVDurRppm} />
+            <Input label={t('viewer.calc.score.score')} type="number" value={vScoreRppm} onChange={setVScoreRppm} />
+            {vRppm !== null && (
+              <div className="mt-4 p-4 bg-[var(--theme-purple-bg)] text-[var(--theme-purple-text)] rounded-xl border border-[var(--theme-purple-border)] font-medium flex items-center justify-between">
+                <span>{t('viewer.calc.score.result_rppm')}</span>
+                <span className="font-display font-bold text-xl">{vRppm.toLocaleString('en-US')}</span>
               </div>
             )}
           </CardContent>

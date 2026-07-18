@@ -119,22 +119,22 @@ export function CoinTab({ data, loading, error, isContributor }: { data: CoinDat
         <Card>
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
-              <Calculator size={18} className="text-[var(--theme-accent)]" />
-              {t('viewer.calc.coin.cpm_title')}
+              <Clock size={18} className="text-[var(--theme-accent)]" />
+              {t('viewer.calc.coin.dur_title')}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Input label={t('viewer.calc.coin.duration')} type="number" value={vDurationCpm} onChange={setVDurationCpm} />
-            <Input label={t('viewer.calc.coin.coins')} type="number" value={vCoins} onChange={setVCoins} />
-            {vCpm !== null && (
+            <Input label={t('viewer.calc.coin.target_coins')} type="number" value={vTargetCoinsDur} onChange={setVTargetCoinsDur} />
+            <Input label={t('viewer.calc.coin.cpm')} type="number" value={vTargetCpmDur} onChange={setVTargetCpmDur} />
+            {vDur !== null && (
               <div className="mt-4 p-4 bg-[var(--theme-emerald-bg)] text-[var(--theme-emerald-text)] rounded-xl border border-[var(--theme-emerald-border)] font-medium flex items-center justify-between">
-                <span>{t('viewer.calc.coin.result_cpm')}</span>
-                <span className="font-display font-bold text-xl">{vCpm.toLocaleString('en-US')}</span>
+                <span>{t('viewer.calc.coin.result_dur')}</span>
+                <span className="font-display font-bold text-xl">{parseFloat(vDur).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} mins</span>
               </div>
             )}
           </CardContent>
         </Card>
-        
+
         <Card>
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
@@ -157,17 +157,17 @@ export function CoinTab({ data, loading, error, isContributor }: { data: CoinDat
         <Card>
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
-              <Clock size={18} className="text-[var(--theme-accent)]" />
-              {t('viewer.calc.coin.dur_title')}
+              <Calculator size={18} className="text-[var(--theme-accent)]" />
+              {t('viewer.calc.coin.cpm_title')}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Input label={t('viewer.calc.coin.target_coins')} type="number" value={vTargetCoinsDur} onChange={setVTargetCoinsDur} />
-            <Input label={t('viewer.calc.coin.cpm')} type="number" value={vTargetCpmDur} onChange={setVTargetCpmDur} />
-            {vDur !== null && (
+            <Input label={t('viewer.calc.coin.duration')} type="number" value={vDurationCpm} onChange={setVDurationCpm} />
+            <Input label={t('viewer.calc.coin.coins')} type="number" value={vCoins} onChange={setVCoins} />
+            {vCpm !== null && (
               <div className="mt-4 p-4 bg-[var(--theme-emerald-bg)] text-[var(--theme-emerald-text)] rounded-xl border border-[var(--theme-emerald-border)] font-medium flex items-center justify-between">
-                <span>{t('viewer.calc.coin.result_dur')}</span>
-                <span className="font-display font-bold text-xl">{parseFloat(vDur).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} mins</span>
+                <span>{t('viewer.calc.coin.result_cpm')}</span>
+                <span className="font-display font-bold text-xl">{vCpm.toLocaleString('en-US')}</span>
               </div>
             )}
           </CardContent>
