@@ -22,6 +22,18 @@
     --theme-border: #e2e8f0;
     --theme-muted: #64748b;
     --theme-selection-text: #ffffff;
+
+    --theme-emerald-bg: rgba(16, 185, 129, 0.1);
+    --theme-emerald-text: #065f46;
+    --theme-emerald-border: rgba(16, 185, 129, 0.2);
+
+    --theme-blue-bg: rgba(59, 130, 246, 0.1);
+    --theme-blue-text: #1e40af;
+    --theme-blue-border: rgba(59, 130, 246, 0.2);
+
+    --theme-purple-bg: rgba(139, 92, 246, 0.1);
+    --theme-purple-text: #5b21b6;
+    --theme-purple-border: rgba(139, 92, 246, 0.2);
   }
   .dark {
     --theme-accent: #f7b824;
@@ -31,6 +43,18 @@
     --theme-border: #334155;
     --theme-muted: #94a3b8;
     --theme-selection-text: #0f172a;
+
+    --theme-emerald-bg: rgba(16, 185, 129, 0.15);
+    --theme-emerald-text: #a7f3d0;
+    --theme-emerald-border: rgba(16, 185, 129, 0.3);
+
+    --theme-blue-bg: rgba(59, 130, 246, 0.15);
+    --theme-blue-text: #bfdbfe;
+    --theme-blue-border: rgba(59, 130, 246, 0.3);
+
+    --theme-purple-bg: rgba(139, 92, 246, 0.15);
+    --theme-purple-text: #ddd6fe;
+    --theme-purple-border: rgba(139, 92, 246, 0.3);
   }
   
   ::selection {

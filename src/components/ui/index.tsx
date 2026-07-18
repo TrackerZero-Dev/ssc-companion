@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowUpDown, Search, ChevronLeft, ChevronRight, ArrowUp, ArrowDown, Plus, Minus } from 'lucide-react';
+import { ArrowUpDown, Search, ChevronLeft, ChevronRight, ArrowUp, ArrowDown, Plus, Minus, ExternalLink } from 'lucide-react';
 import { motion } from 'motion/react';
 
 export function Card({ children, className = '' }: { children: React.ReactNode, className?: string }) {
@@ -258,6 +258,16 @@ export function Table({ headers, rows, onRowClick }: { headers: string[], rows: 
                         <span className="font-mono text-[var(--theme-accent)]">
                           {typeof cell === 'number' ? cell.toLocaleString('en-US') : cell}
                         </span>
+                      ) : j === 0 || j === 1 ? (
+                        <a
+                          href={`https://subway-surfer-city.fandom.com/wiki/${encodeURIComponent(String(cell).trim().replace(/\s+/g, '_'))}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="hover:underline text-[var(--theme-fg)] hover:text-[var(--theme-accent)]"
+                        >
+                          {cell}
+                        </a>
                       ) : (
                         cell
                       )}
