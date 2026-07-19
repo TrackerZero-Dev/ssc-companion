@@ -1,9 +1,15 @@
-import React from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { X, Heart, Code2, Database } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import React from "react";
+import { motion, AnimatePresence } from "motion/react";
+import { X, Heart, Code2, Database } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
-export function CreditsModal({ isOpen, onClose }: { isOpen: boolean, onClose: () => void }) {
+export function CreditsModal({
+  isOpen,
+  onClose,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
 
   return (
@@ -26,9 +32,9 @@ export function CreditsModal({ isOpen, onClose }: { isOpen: boolean, onClose: ()
             <div className="flex items-center justify-between p-6 border-b border-[var(--theme-border)]/50 bg-[var(--theme-bg)]/30">
               <h2 className="font-display text-xl font-bold flex items-center gap-2">
                 <Heart size={20} className="text-rose-500" />
-                {t('credits.title', 'Credits')}
+                {t("credits.title", "Credits")}
               </h2>
-              <button 
+              <button
                 onClick={onClose}
                 className="p-2 -mr-2 text-[var(--theme-muted)] hover:text-[var(--theme-fg)] hover:bg-[var(--theme-bg)] rounded-xl transition-colors"
               >
@@ -39,7 +45,7 @@ export function CreditsModal({ isOpen, onClose }: { isOpen: boolean, onClose: ()
               <div className="space-y-3">
                 <h3 className="font-display font-semibold text-sm uppercase tracking-wider text-[var(--theme-muted)] flex items-center gap-2">
                   <Code2 size={16} />
-                  {t('credits.developer', 'Developer')}
+                  {t("credits.developer", "Developer")}
                 </h3>
                 <div className="p-4 bg-[var(--theme-bg)] rounded-xl border border-[var(--theme-border)] font-medium">
                   TrackerZero
@@ -48,12 +54,16 @@ export function CreditsModal({ isOpen, onClose }: { isOpen: boolean, onClose: ()
               <div className="space-y-3">
                 <h3 className="font-display font-semibold text-sm uppercase tracking-wider text-[var(--theme-muted)] flex items-center gap-2">
                   <Database size={16} />
-                  {t('credits.contributors', 'Stats Contributors')}
+                  {t("credits.contributors", "Stats Contributors")}
                 </h3>
                 <div className="p-4 bg-[var(--theme-bg)] rounded-xl border border-[var(--theme-border)] flex flex-col gap-2 font-medium">
                   <div className="flex items-center gap-2">
                     <div className="w-1.5 h-1.5 rounded-full bg-[var(--theme-accent)]" />
                     Zae Simpson
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-1.5 h-1.5 rounded-full bg-[var(--theme-accent)]" />
+                    Dispacho
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="w-1.5 h-1.5 rounded-full bg-[var(--theme-accent)]" />
