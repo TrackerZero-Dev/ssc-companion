@@ -53,9 +53,9 @@ export function CoinTab({ data, loading, error, isContributor }: { data: CoinDat
 
   const addNewRun = () => {
     setCalcError('');
-    const dur = parseFloat(newDuration);
-    const coins = parseFloat(newCoins);
-    if (isNaN(dur) || isNaN(coins) || dur <= 0) {
+    const dur = parseFloat(newDuration) || 0;
+    const coins = parseFloat(newCoins) || 0;
+    if (dur <= 0) {
       setCalcError("Enter valid duration and coins.");
       return;
     }
@@ -87,23 +87,23 @@ export function CoinTab({ data, loading, error, isContributor }: { data: CoinDat
   const rows = data.map(d => [d.surfer, d.board, d.avg_cpm, d.runs]);
 
   const calcViewerCpm = () => {
-    const d = parseFloat(vDurationCpm);
-    const c = parseFloat(vCoins);
-    if (!isNaN(d) && !isNaN(c) && d > 0) return Math.floor(c / d);
+    const d = parseFloat(vDurationCpm) || 0;
+    const c = parseFloat(vCoins) || 0;
+    if (d > 0 && c > 0) return Math.floor(c / d);
     return null;
   };
   
   const calcViewerExp = () => {
-    const d = parseFloat(vDurationExp);
-    const target = parseFloat(vTargetCpm);
-    if (!isNaN(d) && !isNaN(target) && d > 0) return Math.floor(d * target);
+    const d = parseFloat(vDurationExp) || 0;
+    const target = parseFloat(vTargetCpm) || 0;
+    if (d > 0 && target > 0) return Math.floor(d * target);
     return null;
   };
 
   const calcViewerDur = () => {
-    const c = parseFloat(vTargetCoinsDur);
-    const target = parseFloat(vTargetCpmDur);
-    if (!isNaN(c) && !isNaN(target) && target > 0) return (c / target).toFixed(1);
+    const c = parseFloat(vTargetCoinsDur) || 0;
+    const target = parseFloat(vTargetCpmDur) || 0;
+    if (target > 0 && c > 0) return (c / target).toFixed(1);
     return null;
   };
 
@@ -124,8 +124,8 @@ export function CoinTab({ data, loading, error, isContributor }: { data: CoinDat
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Input label={t('viewer.calc.coin.target_coins')} type="number" value={vTargetCoinsDur} onChange={setVTargetCoinsDur} />
-            <Input label={t('viewer.calc.coin.cpm')} type="number" value={vTargetCpmDur} onChange={setVTargetCpmDur} />
+            <Input label={t('viewer.calc.coin.target_coins')} type="number" min={0} value={vTargetCoinsDur} onChange={setVTargetCoinsDur} />
+            <Input label={t('viewer.calc.coin.cpm')} type="number" min={0} value={vTargetCpmDur} onChange={setVTargetCpmDur} />
             {vDur !== null && (
               <div className="mt-4 p-4 bg-[var(--theme-emerald-bg)] text-[var(--theme-emerald-text)] rounded-xl border border-[var(--theme-emerald-border)] font-medium flex items-center justify-between">
                 <span>{t('viewer.calc.coin.result_dur')}</span>
@@ -143,8 +143,8 @@ export function CoinTab({ data, loading, error, isContributor }: { data: CoinDat
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Input label={t('viewer.calc.coin.duration')} type="number" value={vDurationExp} onChange={setVDurationExp} />
-            <Input label={t('viewer.calc.coin.cpm')} type="number" value={vTargetCpm} onChange={setVTargetCpm} />
+            <Input label={t('viewer.calc.coin.duration')} type="number" min={0} value={vDurationExp} onChange={setVDurationExp} />
+            <Input label={t('viewer.calc.coin.cpm')} type="number" min={0} value={vTargetCpm} onChange={setVTargetCpm} />
             {vExp !== null && (
               <div className="mt-4 p-4 bg-[var(--theme-blue-bg)] text-[var(--theme-blue-text)] rounded-xl border border-[var(--theme-blue-border)] font-medium flex items-center justify-between">
                 <span>{t('viewer.calc.coin.result_exp')}</span>
@@ -162,8 +162,8 @@ export function CoinTab({ data, loading, error, isContributor }: { data: CoinDat
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Input label={t('viewer.calc.coin.duration')} type="number" value={vDurationCpm} onChange={setVDurationCpm} />
-            <Input label={t('viewer.calc.coin.coins')} type="number" value={vCoins} onChange={setVCoins} />
+            <Input label={t('viewer.calc.coin.duration')} type="number" min={0} value={vDurationCpm} onChange={setVDurationCpm} />
+            <Input label={t('viewer.calc.coin.coins')} type="number" min={0} value={vCoins} onChange={setVCoins} />
             {vCpm !== null && (
               <div className="mt-4 p-4 bg-[var(--theme-emerald-bg)] text-[var(--theme-emerald-text)] rounded-xl border border-[var(--theme-emerald-border)] font-medium flex items-center justify-between">
                 <span>{t('viewer.calc.coin.result_cpm')}</span>
@@ -223,8 +223,8 @@ export function CoinTab({ data, loading, error, isContributor }: { data: CoinDat
                 <Input label="Board" value={board} onChange={setBoard} placeholder="e.g. Cobweb" />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Input label="Avg CPM" type="number" value={avgCpm} onChange={(v) => setAvgCpm(Number(v))} />
-                <Input label="Total Runs" type="number" value={runs} onChange={(v) => setRuns(Number(v))} />
+                <Input label="Avg CPM" type="number" min={0} value={avgCpm} onChange={(v) => setAvgCpm(Number(v))} />
+                <Input label="Total Runs" type="number" min={0} value={runs} onChange={(v) => setRuns(Number(v))} />
               </div>
             </div>
 
@@ -238,8 +238,8 @@ export function CoinTab({ data, loading, error, isContributor }: { data: CoinDat
               </h3>
               <div className="flex flex-col lg:flex-row gap-4 lg:items-end relative z-10">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1">
-                  <Input label={t('calc.coin.duration')} type="number" value={newDuration} onChange={setNewDuration} placeholder="e.g. 20" />
-                  <Input label={t('calc.coin.coins')} type="number" value={newCoins} onChange={setNewCoins} placeholder="e.g. 12000" />
+                  <Input label={t('calc.coin.duration')} type="number" min={0} value={newDuration} onChange={setNewDuration} placeholder="e.g. 20" />
+                  <Input label={t('calc.coin.coins')} type="number" min={0} value={newCoins} onChange={setNewCoins} placeholder="e.g. 12000" />
                 </div>
                 <div className="flex justify-center mt-2 lg:mt-0 lg:mb-[2px]">
                   <Button variant="success" onClick={addNewRun} className="w-full lg:w-auto px-6">

@@ -1,6 +1,6 @@
-# SSC Farming Data Manager
+# SSC Companion
 
-**SSC Farming Data Manager** is a specialized web application designed for the *Subway Surfers City* Fandom Wiki community. It serves as a visualizer and a code generator to manage, calculate, and update the farming meta data (both for Coins and Scores). 
+**SSC Companion** is a specialized web application designed for the *Subway Surfers City* Fandom Wiki community. It serves as a visualizer and a code generator to manage, calculate, and update the farming meta data (both for Coins and Scores). 
 
 The app allows contributors to effortlessly input raw data from their runs, reverse-engineer game formulas (like RPPM and CPM), update existing averages, and generate the Lua code required for the Fandom Wiki's Data Modules.
 

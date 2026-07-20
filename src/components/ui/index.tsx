@@ -42,7 +42,7 @@ export function Button({ children, onClick, className = '', variant = 'primary',
   );
 }
 
-export function Input({ value, onChange, placeholder, type = "text", label }: { value: string | number, onChange: (val: string) => void, placeholder?: string, type?: string, label?: string }) {
+export function Input({ value, onChange, placeholder, type = "text", label, min, max }: { value: string | number, onChange: (val: string) => void, placeholder?: string, type?: string, label?: string, min?: number | string, max?: number | string }) {
   const formatNumberWithCommas = (val: string): string => {
     if (!val) return '';
     const parts = val.split('.');
@@ -66,16 +66,52 @@ export function Input({ value, onChange, placeholder, type = "text", label }: { 
   };
 
   const handleIncrement = () => {
-    const num = parseFloat(String(value).replace(/,/g, '')) || 0;
-    onChange(String(num + 1));
+    let num = parseFloat(String(value).replace(/,/g, '')) || 0;
+    num += 1;
+    if (max !== undefined) {
+      const numMax = typeof max === 'string' ? parseFloat(max) : max;
+      if (num > numMax) num = numMax;
+    }
+    onChange(String(num));
   };
   const handleDecrement = () => {
-    const num = parseFloat(String(value).replace(/,/g, '')) || 0;
-    onChange(String(num - 1));
+    let num = parseFloat(String(value).replace(/,/g, '')) || 0;
+    num -= 1;
+    if (min !== undefined) {
+      const numMin = typeof min === 'string' ? parseFloat(min) : min;
+      if (num < numMin) num = numMin;
+    }
+    onChange(String(num));
   };
 
   const isNumeric = type === 'number';
   const displayValue = isNumeric ? formatNumberWithCommas(String(value)) : String(value);
+
+  const handleBlur = () => {
+    if (isNumeric && String(value) !== '') {
+      let numVal = parseFloat(String(value).replace(/,/g, ''));
+      if (!isNaN(numVal)) {
+        let changed = false;
+        if (min !== undefined) {
+          const numMin = typeof min === 'string' ? parseFloat(min) : min;
+          if (numVal < numMin) {
+            numVal = numMin;
+            changed = true;
+          }
+        }
+        if (max !== undefined) {
+          const numMax = typeof max === 'string' ? parseFloat(max) : max;
+          if (numVal > numMax) {
+            numVal = numMax;
+            changed = true;
+          }
+        }
+        if (changed) {
+          onChange(String(numVal));
+        }
+      }
+    }
+  };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (isNumeric) {
@@ -138,6 +174,7 @@ export function Input({ value, onChange, placeholder, type = "text", label }: { 
           type="text"
           value={displayValue}
           onChange={handleInputChange}
+          onBlur={handleBlur}
           placeholder={placeholder}
           className={`w-full px-4 py-2.5 border border-[var(--theme-border)] rounded-xl bg-[var(--theme-bg)]/50 font-mono text-sm focus:outline-none focus:border-[var(--theme-accent)] focus:ring-1 focus:ring-[var(--theme-accent)] transition-all placeholder:text-[var(--theme-muted)]/50 ${isNumeric ? 'px-11 text-center' : ''}`}
         />

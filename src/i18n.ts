@@ -4,10 +4,11 @@ import { initReactI18next } from 'react-i18next';
 const resources = {
   en: {
     translation: {
-      "app.title": "SSC Farming Data Manager",
+      "app.title": "SSC Companion",
       "tabs.info": "How it Works",
       "tabs.coin": "Coin Farming",
       "tabs.score": "Score Farming",
+      "tabs.upgrade": "Upgrade Costs",
       "tabs.contribute": "How to Contribute",
       
       "contribute.title": "How to Contribute Data",
@@ -108,7 +109,21 @@ const resources = {
       "calc.coin.calculate": "Add & Update Data",
       "calc.coin.lua": "4. Updated Lua Code",
       "calc.coin.copy": "Copy to Clipboard",
-      "btn.gototop": "Go to Top"
+      "btn.gototop": "Go to Top",
+
+      "upgrade.surfer.title": "Surfer Upgrade",
+      "upgrade.board.title": "Board Upgrade",
+      "upgrade.current_level": "Current Level",
+      "upgrade.target_level": "Target Level",
+      "upgrade.total_coins": "Total Coins",
+      "upgrade.total_surfer_tokens": "Total Surfer Tokens",
+      "upgrade.total_board_tokens": "Total Board Tokens",
+      "upgrade.current_tokens": "Current Tokens",
+      "upgrade.tokens_needed": "Tokens Needed",
+      "upgrade.add_surfer": "Add Surfer",
+      "upgrade.add_board": "Add Board",
+      "upgrade.remove": "Remove",
+      "upgrade.grand_total": "Grand Total"
     }
   }
 };

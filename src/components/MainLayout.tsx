@@ -4,6 +4,7 @@ import { useFandomData } from '../hooks/useFandomData';
 import { InfoTab } from './InfoTab';
 import { CoinTab } from './CoinTab';
 import { ScoreTab } from './ScoreTab';
+import { UpgradeTab } from './UpgradeTab';
 import { ContributeTab } from './ContributeTab';
 import { Moon, Sun, Info, ChevronUp } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -13,8 +14,8 @@ import { useToast } from '../contexts/ToastContext';
 export function MainLayout() {
   const { t, i18n } = useTranslation();
   
-  const [activeTab, setActiveTab] = useState<'info' | 'coin' | 'score' | 'contribute'>(() => {
-    return (localStorage.getItem('farming_app_tab') as 'info' | 'coin' | 'score' | 'contribute') || 'info';
+  const [activeTab, setActiveTab] = useState<'info' | 'coin' | 'score' | 'upgrade' | 'contribute'>(() => {
+    return (localStorage.getItem('farming_app_tab') as 'info' | 'coin' | 'score' | 'upgrade' | 'contribute') || 'info';
   });
   
   const scrollPositions = useRef<Record<string, number>>({});
@@ -94,10 +95,11 @@ export function MainLayout() {
     { id: 'info', label: t('tabs.info') },
     { id: 'coin', label: t('tabs.coin') },
     { id: 'score', label: t('tabs.score') },
+    { id: 'upgrade', label: t('tabs.upgrade') },
     { id: 'contribute', label: t('tabs.contribute') }
   ] as const;
 
-  const handleTabChange = (tabId: 'info' | 'coin' | 'score' | 'contribute') => {
+  const handleTabChange = (tabId: 'info' | 'coin' | 'score' | 'upgrade' | 'contribute') => {
     scrollPositions.current[activeTab] = window.scrollY;
     setActiveTab(tabId);
     setTimeout(() => {
@@ -165,6 +167,9 @@ export function MainLayout() {
         </div>
         <div className={activeTab === 'score' ? 'block' : 'hidden'}>
           <ScoreTab data={scoreData} loading={loading} error={error} isContributor={isContributor} />
+        </div>
+        <div className={activeTab === 'upgrade' ? 'block' : 'hidden'}>
+          <UpgradeTab />
         </div>
         <div className={activeTab === 'contribute' ? 'block' : 'hidden'}>
           <ContributeTab />

@@ -157,14 +157,14 @@ export function ScoreTab({ data, loading, error, isContributor }: { data: ScoreD
   };
 
   const calcViewerRppm = () => {
-    const sLvl = parseInt(vSLvl);
-    const bLvl = parseInt(vBLvl);
-    const stars = parseInt(vStars);
-    const dur = parseFloat(vDurRppm);
-    const gb = parseFloat(vGb);
-    const score = parseFloat(vScoreRppm);
+    const sLvl = parseInt(vSLvl) || 1;
+    const bLvl = parseInt(vBLvl) || 1;
+    const stars = parseInt(vStars) || 0;
+    const dur = parseFloat(vDurRppm) || 0;
+    const gb = parseFloat(vGb) || 0;
+    const score = parseFloat(vScoreRppm) || 0;
 
-    if (dur > 0 && score > 0 && !isNaN(sLvl) && !isNaN(bLvl) && !isNaN(stars) && !isNaN(gb)) {
+    if (dur > 0 && score > 0) {
       const base_m = getBaseMultiplier(sLvl, bLvl);
       const total_m = base_m + getEffStars(stars, dur);
       const global_m = 1 + (gb / 100);
@@ -175,14 +175,14 @@ export function ScoreTab({ data, loading, error, isContributor }: { data: ScoreD
   };
 
   const calcViewerExpectedScore = () => {
-    const sLvl = parseInt(vSLvl);
-    const bLvl = parseInt(vBLvl);
-    const stars = parseInt(vStars);
-    const dur = parseFloat(vDurExp);
-    const gb = parseFloat(vGb);
-    const rppm = parseFloat(vRppmExp);
+    const sLvl = parseInt(vSLvl) || 1;
+    const bLvl = parseInt(vBLvl) || 1;
+    const stars = parseInt(vStars) || 0;
+    const dur = parseFloat(vDurExp) || 0;
+    const gb = parseFloat(vGb) || 0;
+    const rppm = parseFloat(vRppmExp) || 0;
 
-    if (dur > 0 && rppm > 0 && !isNaN(sLvl) && !isNaN(bLvl) && !isNaN(stars) && !isNaN(gb)) {
+    if (dur > 0 && rppm > 0) {
       const base_m = getBaseMultiplier(sLvl, bLvl);
       const total_m = base_m + getEffStars(stars, dur);
       const global_m = 1 + (gb / 100);
@@ -193,14 +193,14 @@ export function ScoreTab({ data, loading, error, isContributor }: { data: ScoreD
   };
   
   const calcViewerExpectedDur = () => {
-    const sLvl = parseInt(vSLvl);
-    const bLvl = parseInt(vBLvl);
-    const stars = parseInt(vStars);
-    const score = parseFloat(vScoreDur);
-    const gb = parseFloat(vGb);
-    const rppm = parseFloat(vRppmDur);
+    const sLvl = parseInt(vSLvl) || 1;
+    const bLvl = parseInt(vBLvl) || 1;
+    const stars = parseInt(vStars) || 0;
+    const score = parseFloat(vScoreDur) || 0;
+    const gb = parseFloat(vGb) || 0;
+    const rppm = parseFloat(vRppmDur) || 0;
 
-    if (score > 0 && rppm > 0 && !isNaN(sLvl) && !isNaN(bLvl) && !isNaN(stars) && !isNaN(gb)) {
+    if (score > 0 && rppm > 0) {
       const base_m = getBaseMultiplier(sLvl, bLvl);
       const global_m = 1 + (gb / 100);
       
@@ -234,10 +234,10 @@ export function ScoreTab({ data, loading, error, isContributor }: { data: ScoreD
             </CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-5">
-            <Input label={t('viewer.calc.score.surfer_lvl')} type="number" value={vSLvl} onChange={setVSLvl} />
-            <Input label={t('viewer.calc.score.board_lvl')} type="number" value={vBLvl} onChange={setVBLvl} />
-            <Input label="Secret Stars Collected" type="number" value={vStars} onChange={setVStars} />
-            <Input label={t('viewer.calc.score.global_bonus')} type="number" value={vGb} onChange={setVGb} />
+            <Input label={t('viewer.calc.score.surfer_lvl')} type="number" min={1} max={20} value={vSLvl} onChange={setVSLvl} />
+            <Input label={t('viewer.calc.score.board_lvl')} type="number" min={1} max={20} value={vBLvl} onChange={setVBLvl} />
+            <Input label="Secret Stars Collected" type="number" min={0} value={vStars} onChange={setVStars} />
+            <Input label={t('viewer.calc.score.global_bonus')} type="number" min={0} value={vGb} onChange={setVGb} />
           </CardContent>
         </Card>
 
@@ -249,8 +249,8 @@ export function ScoreTab({ data, loading, error, isContributor }: { data: ScoreD
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Input label={t('viewer.calc.score.score')} type="number" value={vScoreDur} onChange={setVScoreDur} />
-            <Input label={t('viewer.calc.score.rppm')} type="number" value={vRppmDur} onChange={setVRppmDur} />
+            <Input label={t('viewer.calc.score.score')} type="number" min={0} value={vScoreDur} onChange={setVScoreDur} />
+            <Input label={t('viewer.calc.score.rppm')} type="number" min={0} value={vRppmDur} onChange={setVRppmDur} />
             {vExpDur !== null && (
               <div className="mt-4 p-4 bg-[var(--theme-emerald-bg)] text-[var(--theme-emerald-text)] rounded-xl border border-[var(--theme-emerald-border)] font-medium flex items-center justify-between">
                 <span>{t('viewer.calc.score.result_dur')}</span>
@@ -268,8 +268,8 @@ export function ScoreTab({ data, loading, error, isContributor }: { data: ScoreD
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Input label={t('viewer.calc.score.duration')} type="number" value={vDurExp} onChange={setVDurExp} />
-            <Input label={t('viewer.calc.score.rppm')} type="number" value={vRppmExp} onChange={setVRppmExp} />
+            <Input label={t('viewer.calc.score.duration')} type="number" min={0} value={vDurExp} onChange={setVDurExp} />
+            <Input label={t('viewer.calc.score.rppm')} type="number" min={0} value={vRppmExp} onChange={setVRppmExp} />
             {vExpScore !== null && (
               <div className="mt-4 p-4 bg-[var(--theme-blue-bg)] text-[var(--theme-blue-text)] rounded-xl border border-[var(--theme-blue-border)] font-medium flex items-center justify-between">
                 <span>{t('viewer.calc.score.result_exp')}</span>
@@ -287,8 +287,8 @@ export function ScoreTab({ data, loading, error, isContributor }: { data: ScoreD
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Input label={t('viewer.calc.score.duration')} type="number" value={vDurRppm} onChange={setVDurRppm} />
-            <Input label={t('viewer.calc.score.score')} type="number" value={vScoreRppm} onChange={setVScoreRppm} />
+            <Input label={t('viewer.calc.score.duration')} type="number" min={0} value={vDurRppm} onChange={setVDurRppm} />
+            <Input label={t('viewer.calc.score.score')} type="number" min={0} value={vScoreRppm} onChange={setVScoreRppm} />
             {vRppm !== null && (
               <div className="mt-4 p-4 bg-[var(--theme-purple-bg)] text-[var(--theme-purple-text)] rounded-xl border border-[var(--theme-purple-border)] font-medium flex items-center justify-between">
                 <span>{t('viewer.calc.score.result_rppm')}</span>
@@ -348,8 +348,8 @@ export function ScoreTab({ data, loading, error, isContributor }: { data: ScoreD
               <Input label="Board" value={board} onChange={setBoard} />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Input label="Historical Avg RPPM" type="number" value={avgRppm} onChange={(v) => setAvgRppm(Number(v))} />
-              <Input label="Total Runs" type="number" value={runs} onChange={(v) => setRuns(Number(v))} />
+              <Input label="Historical Avg RPPM" type="number" min={0} value={avgRppm} onChange={(v) => setAvgRppm(Number(v))} />
+              <Input label="Total Runs" type="number" min={0} value={runs} onChange={(v) => setRuns(Number(v))} />
             </div>
           </div>
 
@@ -362,15 +362,15 @@ export function ScoreTab({ data, loading, error, isContributor }: { data: ScoreD
               {t('calc.score.add_run')}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 relative z-10">
-              <Input label={t('calc.score.surfer_lvl')} type="number" value={newSLvl} onChange={setNewSLvl} />
-              <Input label={t('calc.score.board_lvl')} type="number" value={newBLvl} onChange={setNewBLvl} />
-              <Input label={t('calc.score.stars')} type="number" value={newStars} onChange={setNewStars} />
+              <Input label={t('calc.score.surfer_lvl')} type="number" min={1} max={20} value={newSLvl} onChange={setNewSLvl} />
+              <Input label={t('calc.score.board_lvl')} type="number" min={1} max={20} value={newBLvl} onChange={setNewBLvl} />
+              <Input label={t('calc.score.stars')} type="number" min={0} value={newStars} onChange={setNewStars} />
             </div>
             <div className="flex flex-col lg:flex-row gap-4 lg:items-end relative z-10">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 flex-1">
-                <Input label={t('calc.score.duration')} type="number" value={newDur} onChange={setNewDur} placeholder="e.g. 60" />
-                <Input label={t('calc.score.global_bonus')} type="number" value={newGb} onChange={setNewGb} placeholder="e.g. 726" />
-                <Input label={t('calc.score.final_score')} type="number" value={newScore} onChange={setNewScore} placeholder="e.g. 50403020" />
+                <Input label={t('calc.score.duration')} type="number" min={0} value={newDur} onChange={setNewDur} placeholder="e.g. 60" />
+                <Input label={t('calc.score.global_bonus')} type="number" min={0} value={newGb} onChange={setNewGb} placeholder="e.g. 726" />
+                <Input label={t('calc.score.final_score')} type="number" min={0} value={newScore} onChange={setNewScore} placeholder="e.g. 50403020" />
               </div>
               <div className="flex justify-center mt-2 lg:mt-0 lg:mb-[2px]">
                 <Button variant="success" onClick={addNewRun} className="w-full lg:w-auto px-6">{t('calc.score.calculate')}</Button>
