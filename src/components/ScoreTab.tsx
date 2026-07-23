@@ -6,7 +6,7 @@ import { ScoreData } from '../utils/fandomApi';
 import { Calculator, Target, Clock, Copy, Code, ListPlus, Wand2, Plus, ArrowRight, Settings2, ExternalLink } from 'lucide-react';
 import { useToast } from '../contexts/ToastContext';
 
-export function ScoreTab({ data, loading, error, isContributor }: { data: ScoreData[], loading: boolean, error: string | null, isContributor: boolean }) {
+export function ScoreTab({ data, loading, error, isDeveloper }: { data: ScoreData[], loading: boolean, error: string | null, isDeveloper: boolean }) {
   const { t } = useTranslation();
 
   const [importStr, setImportStr] = useState('');
@@ -299,7 +299,7 @@ export function ScoreTab({ data, loading, error, isContributor }: { data: ScoreD
         </Card>
       </div>
 
-      {isContributor && (
+      {isDeveloper && (
       <Card className="border-[var(--theme-accent)] shadow-[0_0_15px_rgba(var(--theme-accent-rgb),0.1)]">
         <CardHeader className="bg-[var(--theme-accent)]/5 flex flex-row items-center justify-between space-y-0 pb-4">
           <CardTitle className="flex items-center gap-2 text-lg">
@@ -429,7 +429,7 @@ export function ScoreTab({ data, loading, error, isContributor }: { data: ScoreD
                 const [rSurfer, rBoard, rRppm, rRuns] = row;
                 setVRppmExp(String(rRppm));
                 setVRppmDur(String(rRppm));
-                if (isContributor) {
+                if (isDeveloper) {
                   setSurfer(String(rSurfer));
                   setBoard(String(rBoard));
                   setAvgRppm(Number(rRppm));

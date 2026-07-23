@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useFandomData } from '../hooks/useFandomData';
 import { InfoTab } from './InfoTab';
@@ -6,7 +7,10 @@ import { CoinTab } from './CoinTab';
 import { ScoreTab } from './ScoreTab';
 import { UpgradeTab } from './UpgradeTab';
 import { ContributeTab } from './ContributeTab';
-import { Moon, Sun, Info, ChevronUp } from 'lucide-react';
+import { PrivacyPolicy } from './PrivacyPolicy';
+import { TermsOfService } from './TermsOfService';
+import { CreditsPage } from './CreditsPage';
+import { Moon, Sun, Info, ChevronUp, ArrowLeft, LayoutDashboard, Calculator, TrendingUp } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { CreditsModal } from './CreditsModal';
 import { useToast } from '../contexts/ToastContext';
@@ -14,9 +18,12 @@ import { useToast } from '../contexts/ToastContext';
 export function MainLayout() {
   const { t, i18n } = useTranslation();
   
-  const [activeTab, setActiveTab] = useState<'info' | 'coin' | 'score' | 'upgrade' | 'contribute'>(() => {
-    return (localStorage.getItem('farming_app_tab') as 'info' | 'coin' | 'score' | 'upgrade' | 'contribute') || 'info';
-  });
+  const location = useLocation();
+  const navigate = useNavigate();
+  
+  const pathParts = location.pathname.split('/').filter(Boolean);
+  const currentView = ['upgrade', 'farming', 'privacy', 'terms', 'credits'].includes(pathParts[0]) ? pathParts[0] : 'hub';
+  const activeFarmingTab = (pathParts[0] === 'farming' && pathParts[1]) ? (pathParts[1] as 'info' | 'coin' | 'score' | 'contribute') : 'info';
   
   const scrollPositions = useRef<Record<string, number>>({});
   
@@ -26,12 +33,17 @@ export function MainLayout() {
     return true; // Default to dark theme
   });
   
-  const [isContributor, setIsContributor] = useState(() => {
-    return localStorage.getItem('farming_app_contributor') === 'true';
+  const [isDeveloper, setIsDeveloper] = useState(() => {
+    return localStorage.getItem('farming_app_developer') === 'true';
   });
   
-  const [tapCount, setTapCount] = useState(0);
-  const [isCreditsOpen, setIsCreditsOpen] = useState(false);
+    const [isCreditsOpen, setIsCreditsOpen] = useState(false);
+  const toggleDeveloper = () => {
+    const newDeveloperState = !isDeveloper;
+    setIsDeveloper(newDeveloperState);
+    localStorage.setItem('farming_app_developer', String(newDeveloperState));
+    addToast(newDeveloperState ? t('mode.developer_unlocked', 'Developer mode unlocked') : 'Developer mode disabled', 'info');
+  };
   const { addToast } = useToast();
   
   const { coinData, scoreData, loading, error } = useFandomData();
@@ -55,32 +67,22 @@ export function MainLayout() {
   }, []);
 
   useEffect(() => {
+    if (!location.pathname.startsWith('/farming')) {
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      });
+    }
+  }, [location.pathname]);
+
+  useEffect(() => {
     const savedLang = localStorage.getItem('farming_app_lang');
     if (savedLang && i18n.language !== savedLang) {
       i18n.changeLanguage(savedLang);
     }
   }, [i18n]);
 
-  useEffect(() => {
-    localStorage.setItem('farming_app_tab', activeTab);
-  }, [activeTab]);
-
-  useEffect(() => {
-    if (tapCount >= 5) {
-      const newContributorState = !isContributor;
-      setIsContributor(newContributorState);
-      localStorage.setItem('farming_app_contributor', String(newContributorState));
-      addToast(newContributorState ? t('mode.contributor_unlocked') : 'Contributor mode disabled', 'info');
-      setTapCount(0);
-    }
-  }, [tapCount, isContributor]);
-
-  const handleHeaderClick = () => {
-    setTapCount(prev => prev + 1);
-    setTimeout(() => {
-      setTapCount(0);
-    }, 1000);
-  };
+  
+  
 
   useEffect(() => {
     localStorage.setItem('farming_app_theme', isDark ? 'dark' : 'light');
@@ -95,28 +97,45 @@ export function MainLayout() {
     { id: 'info', label: t('tabs.info') },
     { id: 'coin', label: t('tabs.coin') },
     { id: 'score', label: t('tabs.score') },
-    { id: 'upgrade', label: t('tabs.upgrade') },
     { id: 'contribute', label: t('tabs.contribute') }
   ] as const;
 
-  const handleTabChange = (tabId: 'info' | 'coin' | 'score' | 'upgrade' | 'contribute') => {
-    scrollPositions.current[activeTab] = window.scrollY;
-    setActiveTab(tabId);
+  const handleTabChange = (tabId: 'info' | 'coin' | 'score' | 'contribute') => {
+    scrollPositions.current[activeFarmingTab] = window.scrollY;
+    navigate(`/farming/${tabId}`);
     setTimeout(() => {
       window.scrollTo({ top: scrollPositions.current[tabId] || 0, behavior: 'instant' });
     }, 0);
   };
 
   return (
-    <div className="min-h-screen pb-20 relative selection:bg-[var(--theme-accent)] selection:text-white">
+    <div className="min-h-screen flex flex-col relative selection:bg-[var(--theme-accent)] selection:text-white">
       <header className="bg-[var(--theme-card)]/80 backdrop-blur-xl border-b border-[var(--theme-border)]/50 shadow-sm sticky top-0 z-50 transition-colors">
         <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
-          <h1 
-            className="font-display text-xl sm:text-2xl font-bold bg-gradient-to-r from-[var(--theme-accent)] to-blue-500 dark:to-yellow-300 bg-clip-text text-transparent cursor-pointer select-none tracking-tight hover:opacity-80 transition-opacity flex items-center gap-1.5"
-            onClick={handleHeaderClick}
-          >
-            {t('app.title')}
-          </h1>
+          <div className="flex items-center gap-4">
+            {currentView !== 'hub' && (
+              <button
+                onClick={() => navigate('/')}
+                className="p-2 -ml-2 rounded-xl hover:bg-[var(--theme-bg)] transition-colors border border-transparent hover:border-[var(--theme-border)]/50 text-[var(--theme-muted)] hover:text-[var(--theme-fg)]"
+                title="Back to Hub"
+              >
+                <ArrowLeft size={20} />
+              </button>
+            )}
+            <div className="flex items-center">
+              <h1 
+                className="font-display text-xl sm:text-2xl font-bold bg-gradient-to-r from-[var(--theme-accent)] to-blue-500 dark:to-yellow-300 bg-clip-text text-transparent cursor-pointer select-none tracking-tight transition-opacity flex items-center gap-1.5"
+                onClick={() => navigate('/')}
+              >
+                {t('app.title')}
+              </h1>
+              {currentView === 'farming' && <span className="ml-2 pl-2 border-l border-[var(--theme-border)] text-[var(--theme-muted)] text-sm sm:text-base font-normal">Farming Calculators</span>}
+              {currentView === 'upgrade' && <span className="ml-2 pl-2 border-l border-[var(--theme-border)] text-[var(--theme-muted)] text-sm sm:text-base font-normal">Upgrade Costs</span>}
+              {currentView === 'privacy' && <span className="ml-2 pl-2 border-l border-[var(--theme-border)] text-[var(--theme-muted)] text-sm sm:text-base font-normal">Privacy Policy</span>}
+              {currentView === 'terms' && <span className="ml-2 pl-2 border-l border-[var(--theme-border)] text-[var(--theme-muted)] text-sm sm:text-base font-normal">Terms of Service</span>}
+              {currentView === 'credits' && <span className="ml-2 pl-2 border-l border-[var(--theme-border)] text-[var(--theme-muted)] text-sm sm:text-base font-normal">Credits</span>}
+            </div>
+          </div>
           <div className="flex items-center gap-2 sm:gap-4">
             <button
               onClick={() => setIsCreditsOpen(true)}
@@ -134,49 +153,125 @@ export function MainLayout() {
             </button>
           </div>
         </div>
-        <div className="max-w-5xl mx-auto px-4 flex gap-2 overflow-x-auto py-2 scrollbar-hide">
-          {tabs.map(tab => (
-            <button
-              key={tab.id}
-              onClick={() => handleTabChange(tab.id)}
-              className={`relative px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors rounded-lg z-10 ${
-                activeTab === tab.id 
-                  ? 'text-[var(--theme-accent)]' 
-                  : 'text-[var(--theme-muted)] hover:text-[var(--theme-fg)] hover:bg-[var(--theme-bg)]/50'
-              }`}
-            >
-              {activeTab === tab.id && (
-                <motion.div
-                  layoutId="activeTab"
-                  className="absolute inset-0 bg-[var(--theme-accent)]/10 rounded-lg -z-10"
-                  transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                />
-              )}
-              {tab.label}
-            </button>
-          ))}
-        </div>
+        {currentView === 'farming' && (
+          <div className="max-w-5xl mx-auto px-4 flex gap-2 overflow-x-auto py-2 scrollbar-hide">
+            {tabs.map(tab => (
+              <button
+                key={tab.id}
+                onClick={() => handleTabChange(tab.id)}
+                className={`relative px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors rounded-lg z-10 ${
+                  activeFarmingTab === tab.id 
+                    ? 'text-[var(--theme-accent)]' 
+                    : 'text-[var(--theme-muted)] hover:text-[var(--theme-fg)] hover:bg-[var(--theme-bg)]/50'
+                }`}
+              >
+                {activeFarmingTab === tab.id && (
+                  <motion.div
+                    layoutId="activeFarmingTab"
+                    className="absolute inset-0 bg-[var(--theme-accent)]/10 rounded-lg -z-10"
+                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                  />
+                )}
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        )}
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 mt-8 sm:mt-12">
-        <div className={activeTab === 'info' ? 'block' : 'hidden'}>
-          <InfoTab isContributor={isContributor} />
-        </div>
-        <div className={activeTab === 'coin' ? 'block' : 'hidden'}>
-          <CoinTab data={coinData} loading={loading} error={error} isContributor={isContributor} />
-        </div>
-        <div className={activeTab === 'score' ? 'block' : 'hidden'}>
-          <ScoreTab data={scoreData} loading={loading} error={error} isContributor={isContributor} />
-        </div>
-        <div className={activeTab === 'upgrade' ? 'block' : 'hidden'}>
-          <UpgradeTab />
-        </div>
-        <div className={activeTab === 'contribute' ? 'block' : 'hidden'}>
-          <ContributeTab />
-        </div>
+      <main className="flex-1 max-w-5xl mx-auto px-4 mt-4 w-full pb-4">
+        {currentView === 'hub' && (
+          <div className="flex flex-col gap-12 animate-in fade-in duration-500">
+            <div className="text-center max-w-2xl mx-auto mt-4 sm:mt-8">
+              <h1 className="text-4xl sm:text-5xl font-display font-bold tracking-tight mb-6 bg-gradient-to-br from-[var(--theme-fg)] to-[var(--theme-muted)] bg-clip-text text-transparent">
+                {t('hub.hero.title', 'Master Your Subway Surfers City Journey')}
+              </h1>
+              <p className="text-lg text-[var(--theme-muted)] leading-relaxed">
+                {t('hub.hero.subtitle', 'The ultimate toolkit for players. Calculate exact farming rates, plan your upgrades, and optimize your gameplay with community-driven data.')}
+              </p>
+            </div>
+            
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto w-full">
+            <button
+              onClick={() => navigate('/farming')}
+              className="text-left p-5 rounded-2xl bg-[var(--theme-card)] border border-[var(--theme-border)] hover:border-[var(--theme-accent)] hover:shadow-md transition-all group relative flex items-start gap-4"
+            >
+              <div className="w-12 h-12 shrink-0 rounded-xl bg-[var(--theme-accent)]/10 flex items-center justify-center text-[var(--theme-accent)]">
+                <Calculator size={24} />
+              </div>
+              <div>
+                <h2 className="text-lg font-bold mb-1 font-display">Farming Calculators</h2>
+                <p className="text-sm text-[var(--theme-muted)] leading-snug">
+                  Calculate exact Coin and Score RPPM, view crowdsourced data, and contribute.
+                </p>
+              </div>
+            </button>
+
+            <button
+              onClick={() => navigate('/upgrade')}
+              className="text-left p-5 rounded-2xl bg-[var(--theme-card)] border border-[var(--theme-border)] hover:border-[var(--theme-accent)] hover:shadow-md transition-all group relative flex items-start gap-4"
+            >
+              <div className="w-12 h-12 shrink-0 rounded-xl bg-[var(--theme-accent)]/10 flex items-center justify-center text-[var(--theme-accent)]">
+                <TrendingUp size={24} />
+              </div>
+              <div>
+                <h2 className="text-lg font-bold mb-1 font-display">Upgrade Costs</h2>
+                <p className="text-sm text-[var(--theme-muted)] leading-snug">
+                  Plan upgrades. Calculate exact tokens and coins required for target levels.
+                </p>
+              </div>
+            </button>
+          </div>
+          </div>
+        )}
+
+        {currentView === 'farming' && (
+          <div className="animate-in fade-in duration-500">
+            <div className={activeFarmingTab === 'info' ? 'block' : 'hidden'}>
+              <InfoTab isDeveloper={isDeveloper} />
+            </div>
+            <div className={activeFarmingTab === 'coin' ? 'block' : 'hidden'}>
+              <CoinTab data={coinData} loading={loading} error={error} isDeveloper={isDeveloper} />
+            </div>
+            <div className={activeFarmingTab === 'score' ? 'block' : 'hidden'}>
+              <ScoreTab data={scoreData} loading={loading} error={error} isDeveloper={isDeveloper} />
+            </div>
+            <div className={activeFarmingTab === 'contribute' ? 'block' : 'hidden'}>
+              <ContributeTab />
+            </div>
+          </div>
+        )}
+
+        {currentView === 'upgrade' && (
+          <div className="animate-in fade-in duration-500">
+            <UpgradeTab />
+          </div>
+        )}
+        
+        {currentView === 'privacy' && <PrivacyPolicy />}
+        {currentView === 'terms' && <TermsOfService />}
+        {currentView === 'credits' && <CreditsPage onToggleDeveloper={toggleDeveloper} />}
       </main>
+
+      <footer className="mt-4 border-t border-[var(--theme-border)]/50 bg-[var(--theme-card)]/30 backdrop-blur-sm">
+        <div className="max-w-5xl mx-auto px-4 py-6 flex flex-col items-center justify-center gap-2">
+          <p className="text-sm font-medium text-[var(--theme-fg)] text-center">
+            SSC Companion © 2026
+          </p>
+          <p className="text-sm text-[var(--theme-muted)] text-center">
+            Not affiliated with SYBO Games or Kiloo.
+          </p>
+          <div className="flex items-center justify-center gap-3 sm:gap-6 text-sm text-[var(--theme-muted)] mt-2">
+            <button onClick={() => navigate('/privacy')} className="hover:text-[var(--theme-fg)] transition-colors">Privacy Policy</button>
+            <span className="opacity-30 hidden sm:inline">•</span>
+            <button onClick={() => navigate('/terms')} className="hover:text-[var(--theme-fg)] transition-colors">Terms of Service</button>
+            <span className="opacity-30 hidden sm:inline">•</span>
+            <button onClick={() => navigate('/credits')} className="hover:text-[var(--theme-fg)] transition-colors">Credits</button>
+          </div>
+        </div>
+      </footer>
       
-      <CreditsModal isOpen={isCreditsOpen} onClose={() => setIsCreditsOpen(false)} />
+      <CreditsModal isOpen={isCreditsOpen} onClose={() => setIsCreditsOpen(false)} onToggleDeveloper={toggleDeveloper} />
 
       <button
         onClick={handleGoToTop}

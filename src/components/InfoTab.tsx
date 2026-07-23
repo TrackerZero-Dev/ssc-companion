@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Card, CardHeader, CardTitle, CardContent } from './ui/index';
 import { Calculator, Target, Info, Coins, Zap, Lightbulb, Code2 } from 'lucide-react';
 
-export function InfoTab({ isContributor }: { isContributor: boolean }) {
+export function InfoTab({ isDeveloper }: { isDeveloper: boolean }) {
   const { t } = useTranslation();
 
   return (
@@ -42,11 +42,11 @@ export function InfoTab({ isContributor }: { isContributor: boolean }) {
             </div>
           </div>
 
-          {isContributor && (
+          {isDeveloper && (
             <div className="space-y-3">
               <h3 className="font-display font-semibold text-lg flex items-center gap-2 text-slate-500 dark:text-slate-400">
                 <Code2 size={18} />
-                Generator Math (Contributor)
+                Generator Math (Developer)
               </h3>
               <div className="bg-slate-500/5 p-4 rounded-xl border border-slate-500/20 space-y-3 font-mono text-sm text-slate-600 dark:text-slate-400">
                 <p>Calculates CPM exactly using the base formula:</p>
@@ -115,11 +115,11 @@ export function InfoTab({ isContributor }: { isContributor: boolean }) {
             </div>
           </div>
 
-          {isContributor && (
+          {isDeveloper && (
             <div className="space-y-3">
               <h3 className="font-display font-semibold text-lg flex items-center gap-2 text-slate-500 dark:text-slate-400">
                 <Code2 size={18} />
-                Generator Math (Contributor)
+                Generator Math (Developer)
               </h3>
               <div className="bg-slate-500/5 p-4 rounded-xl border border-slate-500/20 space-y-3 font-mono text-sm text-slate-600 dark:text-slate-400">
                 <p>Calculates exact RPPM for each logged run by reverse-engineering the score formula.</p>

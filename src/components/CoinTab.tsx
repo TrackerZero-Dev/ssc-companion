@@ -6,7 +6,7 @@ import { CoinData } from '../utils/fandomApi';
 import { Calculator, Coins, Copy, Code, ListPlus, Wand2, Plus, ArrowRight, ExternalLink, Clock } from 'lucide-react';
 import { useToast } from '../contexts/ToastContext';
 
-export function CoinTab({ data, loading, error, isContributor }: { data: CoinData[], loading: boolean, error: string | null, isContributor: boolean }) {
+export function CoinTab({ data, loading, error, isDeveloper }: { data: CoinData[], loading: boolean, error: string | null, isDeveloper: boolean }) {
   const { t } = useTranslation();
 
   // Contributor states
@@ -174,7 +174,7 @@ export function CoinTab({ data, loading, error, isContributor }: { data: CoinDat
         </Card>
       </div>
 
-      {isContributor && (
+      {isDeveloper && (
         <Card className="border-[var(--theme-accent)] shadow-[0_0_15px_rgba(var(--theme-accent-rgb),0.1)]">
           <CardHeader className="bg-[var(--theme-accent)]/5 flex flex-row items-center justify-between space-y-0 pb-4">
             <CardTitle className="flex items-center gap-2 text-lg">
@@ -300,7 +300,7 @@ export function CoinTab({ data, loading, error, isContributor }: { data: CoinDat
                 const [rSurfer, rBoard, rCpm, rRuns] = row;
                 setVTargetCpm(String(rCpm));
                 setVTargetCpmDur(String(rCpm));
-                if (isContributor) {
+                if (isDeveloper) {
                   setSurfer(String(rSurfer));
                   setBoard(String(rBoard));
                   setAvgCpm(Number(rCpm));

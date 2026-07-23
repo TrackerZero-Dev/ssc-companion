@@ -8,10 +8,14 @@ import './i18n';
 import { MainLayout } from './components/MainLayout';
 import { ToastProvider } from './contexts/ToastContext';
 
+import { BrowserRouter } from 'react-router-dom';
+
 export default function App() {
   return (
-    <ToastProvider>
-      <MainLayout />
-    </ToastProvider>
+    <BrowserRouter>
+      <ToastProvider>
+        <MainLayout />
+      </ToastProvider>
+    </BrowserRouter>
   );
 }

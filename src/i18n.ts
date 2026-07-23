@@ -82,7 +82,7 @@ const resources = {
       "viewer.calc.score.result_exp": "Expected Score:",
       "viewer.calc.score.result_dur": "Expected Duration:",
 
-      "mode.contributor_unlocked": "Contributor Mode Unlocked!",
+      "mode.developer_unlocked": "Developer Mode Unlocked!",
       
       "calc.score.title": "Score Data Code Generator",
       "calc.score.import": "1. Import Existing Code",

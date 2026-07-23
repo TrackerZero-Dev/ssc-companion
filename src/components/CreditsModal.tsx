@@ -3,7 +3,16 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X, Heart, Code2, Database } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-export function CreditsModal({ isOpen, onClose }: { isOpen: boolean, onClose: () => void }) {
+export function CreditsModal({ isOpen, onClose, onToggleDeveloper }: { isOpen: boolean, onClose: () => void, onToggleDeveloper?: () => void }) {
+  const [tapCount, setTapCount] = React.useState(0);
+  const handleCodeClick = () => {
+    setTapCount(p => p + 1);
+    if (tapCount + 1 >= 5) {
+      onToggleDeveloper?.();
+      setTapCount(0);
+    }
+    setTimeout(() => setTapCount(0), 1000);
+  };
   const { t } = useTranslation();
 
   return (
@@ -38,7 +47,7 @@ export function CreditsModal({ isOpen, onClose }: { isOpen: boolean, onClose: ()
             <div className="p-6 space-y-6">
               <div className="space-y-3">
                 <h3 className="font-display font-semibold text-sm uppercase tracking-wider text-[var(--theme-muted)] flex items-center gap-2">
-                  <Code2 size={16} />
+                  <Code2 size={16} onClick={handleCodeClick} className="cursor-pointer hover:text-[var(--theme-accent)] transition-colors" />
                   {t('credits.developer', 'Developer')}
                 </h3>
                 <div className="p-4 bg-[var(--theme-bg)] rounded-xl border border-[var(--theme-border)] font-medium">
