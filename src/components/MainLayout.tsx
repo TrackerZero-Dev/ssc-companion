@@ -72,7 +72,35 @@ export function MainLayout() {
         window.scrollTo({ top: 0, behavior: 'instant' });
       });
     }
-  }, [location.pathname]);
+
+    const pathParts = location.pathname.split('/').filter(Boolean);
+    if (pathParts.length === 0) return;
+
+    const validTopRoutes = ['upgrade', 'farming', 'privacy', 'terms', 'credits'];
+    const first = pathParts[0];
+
+    if (!validTopRoutes.includes(first)) {
+      navigate('/', { replace: true });
+      return;
+    }
+
+    if (first === 'farming') {
+      const validFarmingTabs = ['info', 'coin', 'score', 'contribute'];
+      if (pathParts.length > 1 && !validFarmingTabs.includes(pathParts[1])) {
+        navigate('/', { replace: true });
+        return;
+      }
+      if (pathParts.length > 2) {
+        navigate('/', { replace: true });
+        return;
+      }
+    } else {
+      if (pathParts.length > 1) {
+        navigate('/', { replace: true });
+        return;
+      }
+    }
+  }, [location.pathname, navigate]);
 
   useEffect(() => {
     const savedLang = localStorage.getItem('farming_app_lang');
