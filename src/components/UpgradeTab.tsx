@@ -37,7 +37,7 @@ const boardUpgrades = [
   { level: 10, coins: 20000, tokens: 60 },
   { level: 11, coins: 30000, tokens: 80 },
   { level: 12, coins: 40000, tokens: 130 },
-  { level: 13, coins: 55000, tokens: 150 },
+  { level: 13, coins: 55000, tokens: 180 },
   { level: 14, coins: 65000, tokens: 220 },
   { level: 15, coins: 75000, tokens: 270 },
   { level: 16, coins: 90000, tokens: 320 },
@@ -135,44 +135,70 @@ export function UpgradeTab() {
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
+          <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
               <TrendingUp size={18} className="text-[var(--theme-accent)]" />
               {t('upgrade.surfer.title')}
             </CardTitle>
-            <button onClick={addSurfer} className="text-sm font-medium text-[var(--theme-accent)] hover:underline flex items-center gap-1">
-              <Plus size={16} /> {t('upgrade.add_surfer')}
-            </button>
           </CardHeader>
           <CardContent className="space-y-6">
-            {surferResults.map((surfer, index) => (
-              <div key={surfer.id} className="p-4 bg-[var(--theme-bg)] rounded-xl border border-[var(--theme-border)]/50 relative">
-                {surfers.length > 1 && (
-                  <button onClick={() => removeSurfer(surfer.id)} className="absolute top-2 right-2 p-1 text-red-500 hover:bg-red-500/10 rounded-md transition-colors" title={t('upgrade.remove')}>
-                    <Minus size={16} />
-                  </button>
-                )}
-                <div className="text-xs font-semibold text-[var(--theme-muted)] uppercase tracking-wider mb-3">Surfer {index + 1}</div>
-                <div className="grid grid-cols-2 gap-4 mb-4">
-                  <Input label={t('upgrade.current_level')} type="number" min={1} max={20} value={surfer.current} onChange={(val) => updateSurfer(surfer.id, 'current', val as string)} />
-                  <Input label={t('upgrade.target_level')} type="number" min={1} max={20} value={surfer.target} onChange={(val) => updateSurfer(surfer.id, 'target', val as string)} />
-                </div>
-                <Input label={t('upgrade.current_tokens')} type="number" min={0} value={surfer.currentTokens} onChange={(val) => updateSurfer(surfer.id, 'currentTokens', val as string)} />
-                
-                {(surfer.coins > 0 || surfer.tokens > 0) && (
-                  <div className="mt-4 space-y-2 text-sm">
-                    <div className="flex justify-between items-center text-[var(--theme-fg)]">
-                      <span>{t('upgrade.total_coins')}:</span>
-                      <span className="font-semibold">{surfer.coins.toLocaleString('en-US')}</span>
-                    </div>
-                    <div className="flex justify-between items-center text-[var(--theme-fg)]">
-                      <span>{t('upgrade.tokens_needed')}:</span>
-                      <span className="font-semibold">{surfer.neededTokens.toLocaleString('en-US')}</span>
-                    </div>
-                  </div>
-                )}
+            {surferResults.length === 0 ? (
+              <div className="p-6 text-center bg-[var(--theme-bg)] rounded-xl border border-dashed border-[var(--theme-border)] space-y-3">
+                <p className="text-sm text-[var(--theme-muted)]">No surfer upgrade targets added.</p>
+                <button
+                  onClick={addSurfer}
+                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-[var(--theme-accent)] text-white hover:opacity-90 transition-opacity inline-flex items-center gap-1.5"
+                >
+                  <Plus size={14} /> {t('upgrade.add_surfer')}
+                </button>
               </div>
-            ))}
+            ) : (
+              <>
+                {surferResults.map((surfer, index) => (
+                  <div key={surfer.id} className="p-4 bg-[var(--theme-bg)] rounded-xl border border-[var(--theme-border)]/50 relative">
+                    <button
+                      onClick={() => removeSurfer(surfer.id)}
+                      className="absolute top-2 right-2 p-1 text-red-500 hover:bg-red-500/10 rounded-md transition-colors"
+                      title={t('upgrade.remove')}
+                    >
+                      <Minus size={16} />
+                    </button>
+                    <div className="text-xs font-semibold text-[var(--theme-muted)] uppercase tracking-wider mb-3">Surfer {index + 1}</div>
+                    <div className="grid grid-cols-2 gap-4 mb-4">
+                      <Input label={t('upgrade.current_level')} type="number" min={1} max={20} value={surfer.current} onChange={(val) => updateSurfer(surfer.id, 'current', val as string)} />
+                      <Input label={t('upgrade.target_level')} type="number" min={1} max={20} value={surfer.target} onChange={(val) => updateSurfer(surfer.id, 'target', val as string)} />
+                    </div>
+                    <Input label={t('upgrade.current_tokens')} type="number" min={0} value={surfer.currentTokens} onChange={(val) => updateSurfer(surfer.id, 'currentTokens', val as string)} />
+                    
+                    {(surfer.coins > 0 || surfer.tokens > 0) && (
+                      <div className="mt-4 space-y-2 text-sm">
+                        <div className="flex justify-between items-center text-[var(--theme-fg)]">
+                          <span>{t('upgrade.total_coins')}:</span>
+                          <span className="font-semibold">{surfer.coins.toLocaleString('en-US')}</span>
+                        </div>
+                        <div className="flex justify-between items-center text-[var(--theme-fg)]">
+                          <span>{t('upgrade.tokens_needed')}:</span>
+                          <span className="font-semibold">{surfer.neededTokens.toLocaleString('en-US')}</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+
+                <div className="flex items-center justify-between pt-1">
+                  <span className="text-xs text-[var(--theme-muted)]">
+                    {surfers.length} {surfers.length === 1 ? 'surfer' : 'surfers'} configured
+                  </span>
+                  <button
+                    onClick={addSurfer}
+                    className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] border border-[var(--theme-accent)]/30 hover:bg-[var(--theme-accent)]/20 transition-all flex items-center gap-1.5 shadow-sm"
+                  >
+                    <Plus size={14} /> {t('upgrade.add_surfer')}
+                  </button>
+                </div>
+              </>
+            )}
+
             {surfers.length > 1 && (
               <div className="mt-4 p-4 bg-[var(--theme-bg)] rounded-xl border border-[var(--theme-border)]/50 space-y-2">
                 <div className="text-xs font-semibold text-[var(--theme-muted)] uppercase tracking-wider mb-2">Total for Surfers</div>
@@ -190,44 +216,70 @@ export function UpgradeTab() {
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
+          <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
               <TrendingUp size={18} className="text-[var(--theme-accent)]" />
               {t('upgrade.board.title')}
             </CardTitle>
-            <button onClick={addBoard} className="text-sm font-medium text-[var(--theme-accent)] hover:underline flex items-center gap-1">
-              <Plus size={16} /> {t('upgrade.add_board')}
-            </button>
           </CardHeader>
           <CardContent className="space-y-6">
-            {boardResults.map((board, index) => (
-              <div key={board.id} className="p-4 bg-[var(--theme-bg)] rounded-xl border border-[var(--theme-border)]/50 relative">
-                {boards.length > 1 && (
-                  <button onClick={() => removeBoard(board.id)} className="absolute top-2 right-2 p-1 text-red-500 hover:bg-red-500/10 rounded-md transition-colors" title={t('upgrade.remove')}>
-                    <Minus size={16} />
-                  </button>
-                )}
-                <div className="text-xs font-semibold text-[var(--theme-muted)] uppercase tracking-wider mb-3">Board {index + 1}</div>
-                <div className="grid grid-cols-2 gap-4 mb-4">
-                  <Input label={t('upgrade.current_level')} type="number" min={1} max={20} value={board.current} onChange={(val) => updateBoard(board.id, 'current', val as string)} />
-                  <Input label={t('upgrade.target_level')} type="number" min={1} max={20} value={board.target} onChange={(val) => updateBoard(board.id, 'target', val as string)} />
-                </div>
-                <Input label={t('upgrade.current_tokens')} type="number" min={0} value={board.currentTokens} onChange={(val) => updateBoard(board.id, 'currentTokens', val as string)} />
-                
-                {(board.coins > 0 || board.tokens > 0) && (
-                  <div className="mt-4 space-y-2 text-sm">
-                    <div className="flex justify-between items-center text-[var(--theme-fg)]">
-                      <span>{t('upgrade.total_coins')}:</span>
-                      <span className="font-semibold">{board.coins.toLocaleString('en-US')}</span>
-                    </div>
-                    <div className="flex justify-between items-center text-[var(--theme-fg)]">
-                      <span>{t('upgrade.tokens_needed')}:</span>
-                      <span className="font-semibold">{board.neededTokens.toLocaleString('en-US')}</span>
-                    </div>
-                  </div>
-                )}
+            {boardResults.length === 0 ? (
+              <div className="p-6 text-center bg-[var(--theme-bg)] rounded-xl border border-dashed border-[var(--theme-border)] space-y-3">
+                <p className="text-sm text-[var(--theme-muted)]">No board upgrade targets added.</p>
+                <button
+                  onClick={addBoard}
+                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-[var(--theme-accent)] text-white hover:opacity-90 transition-opacity inline-flex items-center gap-1.5"
+                >
+                  <Plus size={14} /> {t('upgrade.add_board')}
+                </button>
               </div>
-            ))}
+            ) : (
+              <>
+                {boardResults.map((board, index) => (
+                  <div key={board.id} className="p-4 bg-[var(--theme-bg)] rounded-xl border border-[var(--theme-border)]/50 relative">
+                    <button
+                      onClick={() => removeBoard(board.id)}
+                      className="absolute top-2 right-2 p-1 text-red-500 hover:bg-red-500/10 rounded-md transition-colors"
+                      title={t('upgrade.remove')}
+                    >
+                      <Minus size={16} />
+                    </button>
+                    <div className="text-xs font-semibold text-[var(--theme-muted)] uppercase tracking-wider mb-3">Board {index + 1}</div>
+                    <div className="grid grid-cols-2 gap-4 mb-4">
+                      <Input label={t('upgrade.current_level')} type="number" min={1} max={20} value={board.current} onChange={(val) => updateBoard(board.id, 'current', val as string)} />
+                      <Input label={t('upgrade.target_level')} type="number" min={1} max={20} value={board.target} onChange={(val) => updateBoard(board.id, 'target', val as string)} />
+                    </div>
+                    <Input label={t('upgrade.current_tokens')} type="number" min={0} value={board.currentTokens} onChange={(val) => updateBoard(board.id, 'currentTokens', val as string)} />
+                    
+                    {(board.coins > 0 || board.tokens > 0) && (
+                      <div className="mt-4 space-y-2 text-sm">
+                        <div className="flex justify-between items-center text-[var(--theme-fg)]">
+                          <span>{t('upgrade.total_coins')}:</span>
+                          <span className="font-semibold">{board.coins.toLocaleString('en-US')}</span>
+                        </div>
+                        <div className="flex justify-between items-center text-[var(--theme-fg)]">
+                          <span>{t('upgrade.tokens_needed')}:</span>
+                          <span className="font-semibold">{board.neededTokens.toLocaleString('en-US')}</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+
+                <div className="flex items-center justify-between pt-1">
+                  <span className="text-xs text-[var(--theme-muted)]">
+                    {boards.length} {boards.length === 1 ? 'board' : 'boards'} configured
+                  </span>
+                  <button
+                    onClick={addBoard}
+                    className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] border border-[var(--theme-accent)]/30 hover:bg-[var(--theme-accent)]/20 transition-all flex items-center gap-1.5 shadow-sm"
+                  >
+                    <Plus size={14} /> {t('upgrade.add_board')}
+                  </button>
+                </div>
+              </>
+            )}
+
             {boards.length > 1 && (
               <div className="mt-4 p-4 bg-[var(--theme-bg)] rounded-xl border border-[var(--theme-border)]/50 space-y-2">
                 <div className="text-xs font-semibold text-[var(--theme-muted)] uppercase tracking-wider mb-2">Total for Boards</div>
