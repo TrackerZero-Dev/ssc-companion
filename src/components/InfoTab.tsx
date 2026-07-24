@@ -93,7 +93,17 @@ export function InfoTab({ isDeveloper }: { isDeveloper: boolean }) {
               <p className="mt-2">Effective_Star_Multiplier = Sum(max(0, Duration - Star_Spawn_Time)) / Duration</p>
               <p className="pl-4 text-[var(--theme-muted)]">Note: Star spawns occur every 1.5 minutes</p>
               <p className="pl-4 text-[var(--theme-muted)]">Example for 10 min run (3 stars): (8.5m + 7m + 5.5m) / 10 = 2.1</p>
-              <p className="mt-2">Total_Multiplier = Base_Multiplier + Effective_Star_Multiplier</p>
+              
+              <p className="mt-2 text-amber-500 font-semibold">Effective_Extra_Multiplier (Perks & Boosters):</p>
+              <p className="pl-4 text-[var(--theme-muted)]">• Instant Boosters: Added directly to Total_Multiplier for 100% of run duration.</p>
+              <p className="pl-4 text-[var(--theme-muted)]">• Step / Delayed Perks (e.g. +0.5 per 1.5 min, max 2):</p>
+              <p className="pl-8 text-[var(--theme-muted)]">Effective_Step_Contribution = Sum( max(0, Duration - Step_Activation_Time) / Duration × Step_Value )</p>
+              <p className="pl-8 text-[var(--theme-muted)]">Example for 10 min run with Perk (+0.5 at 1.5m & 3.0m):</p>
+              <p className="pl-8 text-[var(--theme-muted)]">Step 1 (1.5m): (10 - 1.5) / 10 × 0.5 = 0.425</p>
+              <p className="pl-8 text-[var(--theme-muted)]">Step 2 (3.0m): (10 - 3.0) / 10 × 0.5 = 0.350</p>
+              <p className="pl-8 text-[var(--theme-muted)]">Total Extra Multiplier = 0.425 + 0.350 = +0.775 Effective Boost</p>
+
+              <p className="mt-2">Total_Multiplier = Base_Multiplier + Effective_Star_Multiplier + Effective_Extra_Multiplier</p>
               <p className="mt-2">Global_Multiplier = 1 + (Global_Bonus / 100)</p>
               <div className="mt-2 space-y-1">
                 <p>Speed_Factor = Total_Accumulated_Speed / Duration</p>

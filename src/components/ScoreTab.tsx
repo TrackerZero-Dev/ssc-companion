@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'motion/react';
 import { Card, CardHeader, CardTitle, CardContent, Input, Button, Table } from './ui/index';
 import { ScoreData } from '../utils/fandomApi';
-import { Calculator, Target, Clock, Copy, Code, ListPlus, Wand2, Plus, ArrowRight, Settings2, ExternalLink } from 'lucide-react';
+import { Calculator, Target, Clock, Copy, Code, ListPlus, Wand2, Plus, ArrowRight, Settings2, ExternalLink, Zap, Trash2, Sparkles, Layers } from 'lucide-react';
 import { useToast } from '../contexts/ToastContext';
+import { ExtraPresetsModal, ExtraPreset } from './ExtraPresetsModal';
 
 export function ScoreTab({ data, loading, error, isDeveloper }: { data: ScoreData[], loading: boolean, error: string | null, isDeveloper: boolean }) {
   const { t } = useTranslation();
@@ -35,6 +36,44 @@ export function ScoreTab({ data, loading, error, isDeveloper }: { data: ScoreDat
   const [vStars, setVStars] = useState<string>('3'); // Secret Stars Collected
   const [vGb, setVGb] = useState<string>('');
   
+  // Extra Multipliers State (transient for current calculation)
+  const [extraMultipliers, setExtraMultipliers] = useState<Array<{
+    id: string;
+    name: string;
+    type: 'instant' | 'delayed';
+    value: number;
+    interval?: number;
+    limit?: number;
+  }>>([]);
+
+  const [presetsTarget, setPresetsTarget] = useState<'base' | 'codegen'>('base');
+  const [isPresetsModalOpen, setIsPresetsModalOpen] = useState(false);
+
+  // Form state for adding custom extra multiplier
+  const [isAddingExtra, setIsAddingExtra] = useState(false);
+  const [extraName, setExtraName] = useState('');
+  const [extraType, setExtraType] = useState<'instant' | 'delayed'>('delayed');
+  const [extraValue, setExtraValue] = useState('0.5');
+  const [extraInterval, setExtraInterval] = useState('0.5'); // mins
+  const [extraLimit, setExtraLimit] = useState('2');
+
+  // Code Generator Extra Multipliers State
+  const [codeGenExtraMultipliers, setCodeGenExtraMultipliers] = useState<Array<{
+    id: string;
+    name: string;
+    type: 'instant' | 'delayed';
+    value: number;
+    interval?: number;
+    limit?: number;
+  }>>([]);
+
+  const [isCodeGenAddingExtra, setIsCodeGenAddingExtra] = useState(false);
+  const [codeGenExtraName, setCodeGenExtraName] = useState('');
+  const [codeGenExtraType, setCodeGenExtraType] = useState<'instant' | 'delayed'>('delayed');
+  const [codeGenExtraValue, setCodeGenExtraValue] = useState('0.5');
+  const [codeGenExtraInterval, setCodeGenExtraInterval] = useState('0.5'); // mins
+  const [codeGenExtraLimit, setCodeGenExtraLimit] = useState('2');
+  
   const [vDurRppm, setVDurRppm] = useState<string>('');
   const [vScoreRppm, setVScoreRppm] = useState<string>('');
   
@@ -64,6 +103,104 @@ export function ScoreTab({ data, loading, error, isDeveloper }: { data: ScoreDat
     }
   };
 
+  const getEffExtraMultipliers = (items: typeof extraMultipliers, dur: number) => {
+    let total = 0;
+    for (const item of items) {
+      if (item.type === 'instant') {
+        total += item.value || 0;
+      } else if (item.type === 'delayed') {
+        const interval = item.interval || 0.5;
+        const limit = item.limit || 1;
+        const val = item.value || 0;
+        if (dur > 0 && interval > 0) {
+          for (let k = 1; k <= limit; k++) {
+            const startTime = k * interval;
+            if (dur > startTime) {
+              total += ((dur - startTime) / dur) * val;
+            }
+          }
+        }
+      }
+    }
+    return total;
+  };
+
+  const handleApplyPreset = (preset: ExtraPreset) => {
+    const newItem = {
+      id: Date.now().toString() + Math.random().toString(36).substring(2, 5),
+      name: preset.name,
+      type: preset.type,
+      value: preset.value,
+      interval: preset.interval,
+      limit: preset.limit,
+    };
+    if (presetsTarget === 'codegen') {
+      setCodeGenExtraMultipliers(prev => [...prev, newItem]);
+      addToast(`Applied preset to Code Generator: ${preset.name}`, 'info');
+    } else {
+      setExtraMultipliers(prev => [...prev, newItem]);
+      addToast(`Applied preset: ${preset.name}`, 'info');
+    }
+  };
+
+  const handleAddCustomExtra = () => {
+    const val = parseFloat(extraValue) || 0;
+    if (val <= 0) {
+      addToast("Please enter a valid multiplier value.", 'error');
+      return;
+    }
+
+    const newItem = {
+      id: Date.now().toString() + Math.random().toString(36).substring(2, 5),
+      name: extraName.trim() || (extraType === 'instant' ? `Instant +${val}` : `Step +${val} per ${extraInterval}m`),
+      type: extraType,
+      value: val,
+      interval: extraType === 'delayed' ? (parseFloat(extraInterval) || 0.5) : undefined,
+      limit: extraType === 'delayed' ? (parseInt(extraLimit, 10) || 1) : undefined,
+    };
+
+    setExtraMultipliers(prev => [...prev, newItem]);
+    setIsAddingExtra(false);
+    setExtraName('');
+    setExtraValue('0.5');
+    setExtraInterval('0.5');
+    setExtraLimit('2');
+    addToast("Extra Multiplier added!", 'success');
+  };
+
+  const removeExtraMultiplier = (id: string) => {
+    setExtraMultipliers(prev => prev.filter(item => item.id !== id));
+  };
+
+  const handleAddCodeGenCustomExtra = () => {
+    const val = parseFloat(codeGenExtraValue) || 0;
+    if (val <= 0) {
+      addToast("Please enter a valid multiplier value.", 'error');
+      return;
+    }
+
+    const newItem = {
+      id: Date.now().toString() + Math.random().toString(36).substring(2, 5),
+      name: codeGenExtraName.trim() || (codeGenExtraType === 'instant' ? `Instant +${val}` : `Step +${val} per ${codeGenExtraInterval}m`),
+      type: codeGenExtraType,
+      value: val,
+      interval: codeGenExtraType === 'delayed' ? (parseFloat(codeGenExtraInterval) || 0.5) : undefined,
+      limit: codeGenExtraType === 'delayed' ? (parseInt(codeGenExtraLimit, 10) || 1) : undefined,
+    };
+
+    setCodeGenExtraMultipliers(prev => [...prev, newItem]);
+    setIsCodeGenAddingExtra(false);
+    setCodeGenExtraName('');
+    setCodeGenExtraValue('0.5');
+    setCodeGenExtraInterval('0.5');
+    setCodeGenExtraLimit('2');
+    addToast("Extra Multiplier added to Code Generator!", 'success');
+  };
+
+  const removeCodeGenExtraMultiplier = (id: string) => {
+    setCodeGenExtraMultipliers(prev => prev.filter(item => item.id !== id));
+  };
+
   const addNewRun = () => {
     setCalcError('');
     const sLvl = parseInt(newSLvl) || 1;
@@ -88,6 +225,8 @@ export function ScoreTab({ data, loading, error, isDeveloper }: { data: ScoreDat
     }
     eff_stars = eff_stars / dur;
 
+    const eff_extra_m = getEffExtraMultipliers(codeGenExtraMultipliers, dur);
+
     let eff_speed = 0.5;
     if (dur <= 5) {
       let full = Math.floor(dur);
@@ -100,7 +239,7 @@ export function ScoreTab({ data, loading, error, isDeveloper }: { data: ScoreDat
       eff_speed = (3.5 + (dur - 5)) / dur;
     }
 
-    const total_m = m_surfer + m_board + eff_stars;
+    const total_m = m_surfer + m_board + eff_stars + eff_extra_m;
     const global_m = 1 + (gb / 100);
     const run_rppm = Math.floor(score / (total_m * global_m * dur * eff_speed));
 
@@ -166,7 +305,8 @@ export function ScoreTab({ data, loading, error, isDeveloper }: { data: ScoreDat
 
     if (dur > 0 && score > 0) {
       const base_m = getBaseMultiplier(sLvl, bLvl);
-      const total_m = base_m + getEffStars(stars, dur);
+      const eff_extra_m = getEffExtraMultipliers(extraMultipliers, dur);
+      const total_m = base_m + getEffStars(stars, dur) + eff_extra_m;
       const global_m = 1 + (gb / 100);
       const eff_speed = getEffSpeed(dur);
       return Math.floor(score / (total_m * global_m * dur * eff_speed));
@@ -184,7 +324,8 @@ export function ScoreTab({ data, loading, error, isDeveloper }: { data: ScoreDat
 
     if (dur > 0 && rppm > 0) {
       const base_m = getBaseMultiplier(sLvl, bLvl);
-      const total_m = base_m + getEffStars(stars, dur);
+      const eff_extra_m = getEffExtraMultipliers(extraMultipliers, dur);
+      const total_m = base_m + getEffStars(stars, dur) + eff_extra_m;
       const global_m = 1 + (gb / 100);
       const eff_speed = getEffSpeed(dur);
       return Math.floor(rppm * total_m * global_m * dur * eff_speed);
@@ -205,10 +346,11 @@ export function ScoreTab({ data, loading, error, isDeveloper }: { data: ScoreDat
       const global_m = 1 + (gb / 100);
       
       let dur = 10; // initial guess
-      for (let i = 0; i < 15; i++) {
+      for (let i = 0; i < 20; i++) {
         let eff_stars = getEffStars(stars, dur);
+        let eff_extra_m = getEffExtraMultipliers(extraMultipliers, dur);
         let eff_speed = getEffSpeed(dur);
-        let total_m = base_m + eff_stars;
+        let total_m = base_m + eff_stars + eff_extra_m;
         dur = score / (rppm * total_m * global_m * eff_speed);
       }
       return dur > 0 ? dur.toFixed(1) : null;
@@ -227,17 +369,195 @@ export function ScoreTab({ data, loading, error, isDeveloper }: { data: ScoreDat
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Base stats shared across calculators */}
         <Card className="md:col-span-3 border-[var(--theme-accent)] shadow-[0_0_15px_rgba(var(--theme-accent-rgb),0.05)]">
-          <CardHeader className="bg-[var(--theme-bg)]/50">
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Settings2 size={18} className="text-[var(--theme-accent)]" />
-              Base Stats
+          <CardHeader className="bg-[var(--theme-bg)]/50 pb-3">
+            <CardTitle className="text-lg flex items-center justify-between">
+              <span className="flex items-center gap-2">
+                <Settings2 size={18} className="text-[var(--theme-accent)]" />
+                Base Stats & Perks
+              </span>
+              <span className="text-xs font-normal text-[var(--theme-muted)] bg-[var(--theme-bg)] px-2.5 py-1 rounded-full border border-[var(--theme-border)]">
+                Applied to all calculators
+              </span>
             </CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-5">
-            <Input label={t('viewer.calc.score.surfer_lvl')} type="number" min={1} max={20} value={vSLvl} onChange={setVSLvl} />
-            <Input label={t('viewer.calc.score.board_lvl')} type="number" min={1} max={20} value={vBLvl} onChange={setVBLvl} />
-            <Input label="Secret Stars Collected" type="number" min={0} value={vStars} onChange={setVStars} />
-            <Input label={t('viewer.calc.score.global_bonus')} type="number" min={0} value={vGb} onChange={setVGb} />
+          <CardContent className="space-y-5 p-5">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <Input label={t('viewer.calc.score.surfer_lvl')} type="number" min={1} max={20} value={vSLvl} onChange={setVSLvl} />
+              <Input label={t('viewer.calc.score.board_lvl')} type="number" min={1} max={20} value={vBLvl} onChange={setVBLvl} />
+              <Input label="Secret Stars Collected" type="number" min={0} value={vStars} onChange={setVStars} />
+              <Input label={t('viewer.calc.score.global_bonus')} type="number" min={0} value={vGb} onChange={setVGb} />
+            </div>
+
+            {/* Extra Multipliers Section */}
+            <div className="border-t border-[var(--theme-border)]/60 pt-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Zap size={16} className="text-[var(--theme-accent)]" />
+                  <h4 className="font-display font-semibold text-sm">Extra Multipliers & Perks</h4>
+                  {extraMultipliers.length > 0 && (
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] font-medium">
+                      {extraMultipliers.length} active
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap gap-1.5 items-center">
+                  <button
+                    onClick={() => {
+                      setPresetsTarget('base');
+                      setIsPresetsModalOpen(true);
+                    }}
+                    className="text-xs px-2.5 py-1 rounded-lg bg-[var(--theme-bg)] border border-[var(--theme-border)] hover:border-[var(--theme-accent)] transition-colors flex items-center gap-1.5 font-medium"
+                    title="Manage & apply saved multiplier presets"
+                  >
+                    <Sparkles size={13} className="text-amber-500" />
+                    Presets Library
+                  </button>
+                  <button
+                    onClick={() => setIsAddingExtra(!isAddingExtra)}
+                    className="text-xs px-2.5 py-1 rounded-lg bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] border border-[var(--theme-accent)]/30 hover:bg-[var(--theme-accent)]/20 transition-colors flex items-center gap-1 font-medium"
+                  >
+                    <Plus size={13} />
+                    Custom Extra
+                  </button>
+                </div>
+              </div>
+
+              {/* Add Custom Extra Form */}
+              <AnimatePresence>
+                {isAddingExtra && (
+                  <motion.div 
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="p-4 bg-[var(--theme-bg)]/80 border border-[var(--theme-border)] rounded-xl space-y-3 overflow-hidden"
+                  >
+                    <div className="flex items-center justify-between text-xs font-semibold text-[var(--theme-muted)]">
+                      <span>Add Extra Multiplier Entry</span>
+                      <button onClick={() => setIsAddingExtra(false)} className="hover:text-[var(--theme-fg)]">Cancel</button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                      <div>
+                        <label className="text-xs font-medium text-[var(--theme-muted)] block mb-1">Name / Label</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. District Perk"
+                          value={extraName}
+                          onChange={(e) => setExtraName(e.target.value)}
+                          className="w-full px-3 py-1.5 text-xs bg-[var(--theme-card)] border border-[var(--theme-border)] rounded-lg focus:outline-none focus:border-[var(--theme-accent)]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="text-xs font-medium text-[var(--theme-muted)] block mb-1">Timing Mode</label>
+                        <select
+                          value={extraType}
+                          onChange={(e) => setExtraType(e.target.value as 'instant' | 'delayed')}
+                          className="w-full px-3 py-1.5 text-xs bg-[var(--theme-card)] border border-[var(--theme-border)] rounded-lg focus:outline-none focus:border-[var(--theme-accent)]"
+                        >
+                          <option value="instant">Instant (Active from start)</option>
+                          <option value="delayed">Step / Delayed (+x per y time)</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="text-xs font-medium text-[var(--theme-muted)] block mb-1">Multiplier Value</label>
+                        <input
+                          type="number"
+                          step="0.1"
+                          min="0"
+                          placeholder="e.g. 0.5"
+                          value={extraValue}
+                          onChange={(e) => setExtraValue(e.target.value)}
+                          className="w-full px-3 py-1.5 text-xs bg-[var(--theme-card)] border border-[var(--theme-border)] rounded-lg focus:outline-none focus:border-[var(--theme-accent)]"
+                        />
+                      </div>
+
+                      {extraType === 'delayed' ? (
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="text-xs font-medium text-[var(--theme-muted)] block mb-1">Interval (Mins)</label>
+                            <input
+                              type="number"
+                              step="0.1"
+                              min="0.1"
+                              placeholder="0.5"
+                              value={extraInterval}
+                              onChange={(e) => setExtraInterval(e.target.value)}
+                              className="w-full px-3 py-1.5 text-xs bg-[var(--theme-card)] border border-[var(--theme-border)] rounded-lg focus:outline-none focus:border-[var(--theme-accent)]"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-xs font-medium text-[var(--theme-muted)] block mb-1">Max Count</label>
+                            <input
+                              type="number"
+                              min="1"
+                              placeholder="2"
+                              value={extraLimit}
+                              onChange={(e) => setExtraLimit(e.target.value)}
+                              className="w-full px-3 py-1.5 text-xs bg-[var(--theme-card)] border border-[var(--theme-border)] rounded-lg focus:outline-none focus:border-[var(--theme-accent)]"
+                            />
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex items-end">
+                          <Button onClick={handleAddCustomExtra} className="w-full py-1.5 text-xs h-[32px]">
+                            Save Multiplier
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+
+                    {extraType === 'delayed' && (
+                      <div className="flex justify-end pt-1">
+                        <Button onClick={handleAddCustomExtra} className="py-1.5 text-xs h-[32px] px-6">
+                          Save Step Multiplier
+                        </Button>
+                      </div>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Active Extra Multipliers List */}
+              {extraMultipliers.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {extraMultipliers.map((item) => (
+                    <div
+                      key={item.id}
+                      className="p-2.5 rounded-xl bg-[var(--theme-bg)] border border-[var(--theme-border)]/80 flex items-center justify-between text-xs gap-2"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className="p-1.5 rounded-lg bg-[var(--theme-accent)]/10 text-[var(--theme-accent)] shrink-0">
+                          {item.type === 'instant' ? <Zap size={14} /> : <Layers size={14} />}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-semibold truncate">{item.name}</p>
+                          <p className="text-[var(--theme-muted)] text-[11px]">
+                            {item.type === 'instant'
+                              ? `+${item.value} Instant Multiplier`
+                              : `+${item.value} every ${item.interval}m (Max ${item.limit}x)`}
+                          </p>
+                        </div>
+                      </div>
+
+                      <button
+                        onClick={() => removeExtraMultiplier(item.id)}
+                        className="p-1.5 text-[var(--theme-muted)] hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-colors shrink-0"
+                        title="Remove multiplier"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-[var(--theme-muted)] italic">
+                  No extra multipliers active. Click "Custom Extra" to add instant or delayed multipliers.
+                </p>
+              )}
+            </div>
           </CardContent>
         </Card>
 
@@ -366,6 +686,177 @@ export function ScoreTab({ data, loading, error, isDeveloper }: { data: ScoreDat
               <Input label={t('calc.score.board_lvl')} type="number" min={1} max={20} value={newBLvl} onChange={setNewBLvl} />
               <Input label={t('calc.score.stars')} type="number" min={0} value={newStars} onChange={setNewStars} />
             </div>
+
+            {/* Code Generator Extra Multipliers & Perks */}
+            <div className="border-t border-purple-500/20 pt-4 space-y-3 relative z-10">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Zap size={16} className="text-purple-500" />
+                  <h4 className="font-display font-semibold text-sm">Extra Multipliers & Perks</h4>
+                  {codeGenExtraMultipliers.length > 0 && (
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-500 font-medium">
+                      {codeGenExtraMultipliers.length} active
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap gap-1.5 items-center">
+                  <button
+                    onClick={() => {
+                      setPresetsTarget('codegen');
+                      setIsPresetsModalOpen(true);
+                    }}
+                    className="text-xs px-2.5 py-1 rounded-lg bg-[var(--theme-bg)] border border-[var(--theme-border)] hover:border-[var(--theme-accent)] transition-colors flex items-center gap-1.5 font-medium"
+                    title="Manage & apply saved multiplier presets"
+                  >
+                    <Sparkles size={13} className="text-amber-500" />
+                    Presets Library
+                  </button>
+                  <button
+                    onClick={() => setIsCodeGenAddingExtra(!isCodeGenAddingExtra)}
+                    className="text-xs px-2.5 py-1 rounded-lg bg-purple-500/10 text-purple-500 border border-purple-500/30 hover:bg-purple-500/20 transition-colors flex items-center gap-1 font-medium"
+                  >
+                    <Plus size={13} />
+                    Custom Extra
+                  </button>
+                </div>
+              </div>
+
+              {/* Add Custom Extra Form for Code Gen */}
+              <AnimatePresence>
+                {isCodeGenAddingExtra && (
+                  <motion.div 
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="p-4 bg-[var(--theme-bg)]/80 border border-[var(--theme-border)] rounded-xl space-y-3 overflow-hidden"
+                  >
+                    <div className="flex items-center justify-between text-xs font-semibold text-[var(--theme-muted)]">
+                      <span>Add Extra Multiplier Entry (Code Generator)</span>
+                      <button onClick={() => setIsCodeGenAddingExtra(false)} className="hover:text-[var(--theme-fg)]">Cancel</button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                      <div>
+                        <label className="text-xs font-medium text-[var(--theme-muted)] block mb-1">Name / Label</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. District Perk"
+                          value={codeGenExtraName}
+                          onChange={(e) => setCodeGenExtraName(e.target.value)}
+                          className="w-full px-3 py-1.5 text-xs bg-[var(--theme-card)] border border-[var(--theme-border)] rounded-lg focus:outline-none focus:border-[var(--theme-accent)]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="text-xs font-medium text-[var(--theme-muted)] block mb-1">Timing Mode</label>
+                        <select
+                          value={codeGenExtraType}
+                          onChange={(e) => setCodeGenExtraType(e.target.value as 'instant' | 'delayed')}
+                          className="w-full px-3 py-1.5 text-xs bg-[var(--theme-card)] border border-[var(--theme-border)] rounded-lg focus:outline-none focus:border-[var(--theme-accent)]"
+                        >
+                          <option value="instant">Instant (Active from start)</option>
+                          <option value="delayed">Step / Delayed (+x per y time)</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="text-xs font-medium text-[var(--theme-muted)] block mb-1">Multiplier Value</label>
+                        <input
+                          type="number"
+                          step="0.1"
+                          min="0"
+                          placeholder="e.g. 0.5"
+                          value={codeGenExtraValue}
+                          onChange={(e) => setCodeGenExtraValue(e.target.value)}
+                          className="w-full px-3 py-1.5 text-xs bg-[var(--theme-card)] border border-[var(--theme-border)] rounded-lg focus:outline-none focus:border-[var(--theme-accent)]"
+                        />
+                      </div>
+
+                      {codeGenExtraType === 'delayed' ? (
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="text-xs font-medium text-[var(--theme-muted)] block mb-1">Interval (Mins)</label>
+                            <input
+                              type="number"
+                              step="0.1"
+                              min="0.1"
+                              placeholder="0.5"
+                              value={codeGenExtraInterval}
+                              onChange={(e) => setCodeGenExtraInterval(e.target.value)}
+                              className="w-full px-3 py-1.5 text-xs bg-[var(--theme-card)] border border-[var(--theme-border)] rounded-lg focus:outline-none focus:border-[var(--theme-accent)]"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-xs font-medium text-[var(--theme-muted)] block mb-1">Max Count</label>
+                            <input
+                              type="number"
+                              min="1"
+                              placeholder="2"
+                              value={codeGenExtraLimit}
+                              onChange={(e) => setCodeGenExtraLimit(e.target.value)}
+                              className="w-full px-3 py-1.5 text-xs bg-[var(--theme-card)] border border-[var(--theme-border)] rounded-lg focus:outline-none focus:border-[var(--theme-accent)]"
+                            />
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex items-end">
+                          <Button onClick={handleAddCodeGenCustomExtra} className="w-full py-1.5 text-xs h-[32px]">
+                            Save Multiplier
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+
+                    {codeGenExtraType === 'delayed' && (
+                      <div className="flex justify-end pt-1">
+                        <Button onClick={handleAddCodeGenCustomExtra} className="py-1.5 text-xs h-[32px] px-6">
+                          Save Step Multiplier
+                        </Button>
+                      </div>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Active Code Gen Extra Multipliers List */}
+              {codeGenExtraMultipliers.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {codeGenExtraMultipliers.map((item) => (
+                    <div
+                      key={item.id}
+                      className="p-2.5 rounded-xl bg-[var(--theme-bg)] border border-[var(--theme-border)]/80 flex items-center justify-between text-xs gap-2"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className="p-1.5 rounded-lg bg-purple-500/10 text-purple-500 shrink-0">
+                          {item.type === 'instant' ? <Zap size={14} /> : <Layers size={14} />}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-semibold truncate">{item.name}</p>
+                          <p className="text-[var(--theme-muted)] text-[11px]">
+                            {item.type === 'instant'
+                              ? `+${item.value} Instant Multiplier`
+                              : `+${item.value} every ${item.interval}m (Max ${item.limit}x)`}
+                          </p>
+                        </div>
+                      </div>
+
+                      <button
+                        onClick={() => removeCodeGenExtraMultiplier(item.id)}
+                        className="p-1.5 text-[var(--theme-muted)] hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-colors shrink-0"
+                        title="Remove multiplier"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-[var(--theme-muted)] italic">
+                  No extra multipliers active for run calculation.
+                </p>
+              )}
+            </div>
             <div className="flex flex-col lg:flex-row gap-4 lg:items-end relative z-10">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 flex-1">
                 <Input label={t('calc.score.duration')} type="number" min={0} value={newDur} onChange={setNewDur} placeholder="e.g. 60" />
@@ -442,6 +933,13 @@ export function ScoreTab({ data, loading, error, isDeveloper }: { data: ScoreDat
           )}
         </CardContent>
       </Card>
+
+      {/* Multiplier Presets Modal */}
+      <ExtraPresetsModal
+        isOpen={isPresetsModalOpen}
+        onClose={() => setIsPresetsModalOpen(false)}
+        onApplyPreset={handleApplyPreset}
+      />
     </div>
   );
 }
