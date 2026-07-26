@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'motion/react';
 import { Card, CardHeader, CardTitle, CardContent, Input, Button, Table } from './ui/index';
 import { ScoreData } from '../utils/fandomApi';
-import { Calculator, Target, Clock, Copy, Code, ListPlus, Wand2, Plus, ArrowRight, Settings2, ExternalLink, Zap, Trash2, Sparkles, Layers } from 'lucide-react';
+import { Calculator, Target, Clock, Copy, Code, ListPlus, Wand2, Plus, ArrowRight, Settings2, ExternalLink, Zap, Trash2, Sparkles, Layers, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { useToast } from '../contexts/ToastContext';
 import { ExtraPresetsModal, ExtraPreset } from './ExtraPresetsModal';
 
@@ -15,6 +15,7 @@ export function ScoreTab({ data, loading, error, isDeveloper }: { data: ScoreDat
   const [board, setBoard] = useState('');
   const [avgRppm, setAvgRppm] = useState<number>(0);
   const [runs, setRuns] = useState<number>(0);
+  const [isOutdated, setIsOutdated] = useState<boolean>(false);
   
   const [newSLvl, setNewSLvl] = useState<string>('20');
   const [newBLvl, setNewBLvl] = useState<string>('20');
@@ -85,18 +86,21 @@ export function ScoreTab({ data, loading, error, isDeveloper }: { data: ScoreDat
 
   const parseCode = () => {
     setParseError(false);
-    if (!importStr.trim()) return;
+    const cleanedStr = importStr.replace(/--\[=*\[[\s\S]*?\]=*\]/g, '').replace(/--[^\r\n]*/g, '');
+    if (!cleanedStr.trim()) return;
     
-    const mSurfer = importStr.match(/surfer\s*=\s*"([^"]+)"/) || importStr.match(/surfer\s*=\s*([^,]+)/);
-    const mBoard = importStr.match(/board\s*=\s*"([^"]+)"/) || importStr.match(/board\s*=\s*([^,]+)/);
-    const mAvgRppm = importStr.match(/avg_rppm\s*=\s*([\d\.]+)/);
-    const mRuns = importStr.match(/runs\s*=\s*([\d\.]+)/);
+    const mSurfer = cleanedStr.match(/surfer\s*=\s*"([^"]+)"/) || cleanedStr.match(/surfer\s*=\s*([^,]+)/);
+    const mBoard = cleanedStr.match(/board\s*=\s*"([^"]+)"/) || cleanedStr.match(/board\s*=\s*([^,]+)/);
+    const mAvgRppm = cleanedStr.match(/avg_rppm\s*=\s*([\d\.]+)/);
+    const mRuns = cleanedStr.match(/runs\s*=\s*([\d\.]+)/);
+    const mOutdated = cleanedStr.match(/outdated\s*=\s*(true|1|"true")/i);
 
     if (mSurfer || mBoard || mAvgRppm || mRuns) {
       if (mSurfer) setSurfer(mSurfer[1].trim());
       if (mBoard) setBoard(mBoard[1].trim());
       if (mAvgRppm) setAvgRppm(parseInt(mAvgRppm[1], 10));
       if (mRuns) setRuns(parseInt(mRuns[1], 10));
+      setIsOutdated(!!mOutdated);
       addToast("Code parsed successfully!", 'success');
     } else {
       setParseError(true);
@@ -253,8 +257,9 @@ export function ScoreTab({ data, loading, error, isDeveloper }: { data: ScoreDat
   };
 
   useEffect(() => {
-    setOutputCode(`{ surfer = "${surfer}", board = "${board}", avg_rppm = ${avgRppm}, runs = ${runs} },`);
-  }, [surfer, board, avgRppm, runs]);
+    const outdatedPart = isOutdated ? ', outdated = true' : '';
+    setOutputCode(`{ surfer = "${surfer}", board = "${board}", avg_rppm = ${avgRppm}, runs = ${runs}${outdatedPart} },`);
+  }, [surfer, board, avgRppm, runs, isOutdated]);
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(outputCode).then(() => {
@@ -265,7 +270,23 @@ export function ScoreTab({ data, loading, error, isDeveloper }: { data: ScoreDat
   };
 
   const headers = [t('table.surfer'), t('table.board'), t('table.avg_rppm'), t('table.runs')];
-  const rows = data.map(d => [d.surfer, d.board, d.avg_rppm, d.runs]);
+  const rows = data.map(d => [
+    d.surfer,
+    d.board,
+    <div className="inline-flex items-center gap-1.5" key={`rppm-${d.surfer}-${d.board}`}>
+      <span className="font-mono text-[var(--theme-accent)]">{d.avg_rppm.toLocaleString('en-US')}</span>
+      {d.outdated && (
+        <div className="relative group/tooltip inline-flex items-center" onClick={(e) => e.stopPropagation()}>
+          <AlertTriangle size={15} strokeWidth={2.5} className="text-amber-600 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300 transition-colors cursor-help" />
+          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-max px-2.5 py-1.5 rounded-lg bg-gray-900 dark:bg-gray-100 text-gray-50 dark:text-gray-900 text-xs font-semibold shadow-xl opacity-0 pointer-events-none group-hover/tooltip:opacity-100 transition-all scale-95 group-hover/tooltip:scale-100 z-50 origin-bottom">
+            Combo stats are outdated
+            <div className="absolute top-full left-1/2 -translate-x-1/2 border-[5px] border-transparent border-t-gray-900 dark:border-t-gray-100"></div>
+          </div>
+        </div>
+      )}
+    </div>,
+    d.runs
+  ]);
 
   const getEffSpeed = (dur: number) => {
     if (dur <= 5) {
@@ -671,6 +692,17 @@ export function ScoreTab({ data, loading, error, isDeveloper }: { data: ScoreDat
               <Input label="Historical Avg RPPM" type="number" min={0} value={avgRppm} onChange={(v) => setAvgRppm(Number(v))} />
               <Input label="Total Runs" type="number" min={0} value={runs} onChange={(v) => setRuns(Number(v))} />
             </div>
+            <div className="flex items-center gap-2 pt-1">
+              <label className="flex items-center gap-2 cursor-pointer text-sm font-medium select-none text-[var(--theme-fg)]">
+                <input 
+                  type="checkbox" 
+                  checked={isOutdated} 
+                  onChange={(e) => setIsOutdated(e.target.checked)} 
+                  className="w-4 h-4 rounded border-[var(--theme-border)] text-[var(--theme-accent)] focus:ring-[var(--theme-accent)]"
+                />
+                <span>Mark combo as Outdated (`outdated = true`)</span>
+              </label>
+            </div>
           </div>
 
           <div className="space-y-4 p-5 bg-purple-500/5 border border-purple-500/30 rounded-xl relative overflow-hidden">
@@ -917,15 +949,22 @@ export function ScoreTab({ data, loading, error, isDeveloper }: { data: ScoreDat
               headers={headers} 
               rows={rows} 
               onRowClick={(row) => {
-                const [rSurfer, rBoard, rRppm, rRuns] = row;
+                const [rSurfer, rBoard] = row;
+                const rawItem = data.find(item => item.surfer === String(rSurfer) && item.board === String(rBoard));
+                if (!rawItem) return;
+                const rRppm = rawItem.avg_rppm;
+                const rRuns = rawItem.runs;
                 setVRppmExp(String(rRppm));
                 setVRppmDur(String(rRppm));
                 if (isDeveloper) {
                   setSurfer(String(rSurfer));
                   setBoard(String(rBoard));
-                  setAvgRppm(Number(rRppm));
-                  setRuns(Number(rRuns));
-                  setImportStr(`{ surfer = "${rSurfer}", board = "${rBoard}", avg_rppm = ${rRppm}, runs = ${rRuns} },`);
+                  setAvgRppm(rRppm);
+                  setRuns(rRuns);
+                  const outdatedVal = !!rawItem.outdated;
+                  setIsOutdated(outdatedVal);
+                  const outdatedStr = outdatedVal ? ', outdated = true' : '';
+                  setImportStr(`{ surfer = "${rSurfer}", board = "${rBoard}", avg_rppm = ${rRppm}, runs = ${rRuns}${outdatedStr} },`);
                 }
                 addToast(`Loaded stats for ${rSurfer} (${rBoard})`, 'info');
               }}

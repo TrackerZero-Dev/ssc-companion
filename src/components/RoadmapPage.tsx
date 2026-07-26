@@ -1,6 +1,6 @@
 import React from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from './ui';
-import { MapPin, Calendar, CheckCircle2, Sparkles, Rocket, Zap, ShieldCheck, Cpu, Code2, Award } from 'lucide-react';
+import { MapPin, Calendar, CheckCircle2, Sparkles, Rocket, Zap, ShieldCheck, Cpu, Code2, Award, Database } from 'lucide-react';
 import { motion } from 'motion/react';
 
 interface Milestone {
@@ -89,6 +89,19 @@ const milestones: Milestone[] = [
       'Refined Upgrade UI with support for dynamic list modifications and bottom-card add access.',
       'Integrated Project Roadmap to transparently share development journey.'
     ]
+  },
+  {
+    date: 'July 26, 2026',
+    title: 'Data Reliability & Parser Improvements',
+    subtitle: 'Outdated combo tracking and robust Lua parsing',
+    icon: Database,
+    badge: 'Data Integrity',
+    badgeColor: 'bg-cyan-500/10 text-cyan-500 border-cyan-500/20',
+    highlights: [
+      'Added support for tracking and marking outdated surfer/board combos in Fandom data.',
+      'Implemented custom premium tooltips and warning indicators for outdated combinations.',
+      'Upgraded Lua parser to robustly handle both single-line and multi-line comments.'
+    ]
   }
 ];
 
@@ -112,7 +125,7 @@ export function RoadmapPage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card className="text-center p-4">
           <p className="text-xs text-[var(--theme-muted)] font-medium uppercase tracking-wider mb-1">Features</p>
-          <p className="text-2xl font-bold font-display text-[var(--theme-accent)]">6 Major</p>
+          <p className="text-2xl font-bold font-display text-[var(--theme-accent)]">7 Major</p>
         </Card>
         <Card className="text-center p-4">
           <p className="text-xs text-[var(--theme-muted)] font-medium uppercase tracking-wider mb-1">Status</p>

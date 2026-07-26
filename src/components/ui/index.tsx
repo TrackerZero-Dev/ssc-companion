@@ -192,7 +192,7 @@ export function Input({ value, onChange, placeholder, type = "text", label, min,
   );
 }
 
-export function Table({ headers, rows, onRowClick }: { headers: string[], rows: (string | number)[][], onRowClick?: (row: (string | number)[]) => void }) {
+export function Table({ headers, rows, onRowClick }: { headers: string[], rows: (React.ReactNode | string | number)[][], onRowClick?: (row: any[]) => void }) {
   const [sortCol, setSortCol] = useState<number | null>(null);
   const [sortAsc, setSortAsc] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -218,8 +218,25 @@ export function Table({ headers, rows, onRowClick }: { headers: string[], rows: 
     }
   };
 
+  const getCellString = (cell: any): string => {
+    if (cell === null || cell === undefined) return '';
+    if (typeof cell === 'string' || typeof cell === 'number' || typeof cell === 'boolean') {
+      return String(cell);
+    }
+    if (React.isValidElement(cell)) {
+      const props = (cell as React.ReactElement).props;
+      if (props && props.children) {
+        if (Array.isArray(props.children)) {
+          return props.children.map(getCellString).join(' ');
+        }
+        return getCellString(props.children);
+      }
+    }
+    return '';
+  };
+
   const filteredRows = rows.filter(row => 
-    row.some(cell => String(cell).toLowerCase().includes(searchQuery.toLowerCase()))
+    row.some(cell => getCellString(cell).toLowerCase().includes(searchQuery.toLowerCase()))
   );
 
   const sortedRows = [...filteredRows].sort((a, b) => {
@@ -231,8 +248,8 @@ export function Table({ headers, rows, onRowClick }: { headers: string[], rows: 
       return sortAsc ? aVal - bVal : bVal - aVal;
     }
     
-    const aStr = String(aVal).toLowerCase();
-    const bStr = String(bVal).toLowerCase();
+    const aStr = getCellString(aVal).toLowerCase();
+    const bStr = getCellString(bVal).toLowerCase();
     
     if (aStr < bStr) return sortAsc ? -1 : 1;
     if (aStr > bStr) return sortAsc ? 1 : -1;
@@ -291,11 +308,13 @@ export function Table({ headers, rows, onRowClick }: { headers: string[], rows: 
                 >
                   {row.map((cell, j) => (
                     <td key={j} className="px-4 py-3 text-sm font-medium">
-                      {j === 2 || j === 3 ? (
+                      {React.isValidElement(cell) ? (
+                        cell
+                      ) : j === 2 || j === 3 ? (
                         <span className="font-mono text-[var(--theme-accent)]">
                           {typeof cell === 'number' ? cell.toLocaleString('en-US') : cell}
                         </span>
-                      ) : j === 0 || j === 1 ? (
+                      ) : (j === 0 || j === 1) && typeof cell === 'string' && cell.trim() ? (
                         <a
                           href={`https://subway-surfer-city.fandom.com/wiki/${encodeURIComponent(String(cell).trim().replace(/\s+/g, '_'))}`}
                           target="_blank"

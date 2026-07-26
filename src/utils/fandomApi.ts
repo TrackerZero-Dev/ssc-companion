@@ -13,19 +13,40 @@ export interface CoinData {
   board: string;
   avg_cpm: number;
   runs: number;
+  outdated?: boolean;
+}
+
+function stripLuaComments(content: string): string {
+  // Remove multi-line comments: --[[ ... ]] or --[=[ ... ]=]
+  let clean = content.replace(/--\[=*\[[\s\S]*?\]=*\]/g, '');
+  // Remove single-line comments: -- ... until line end
+  clean = clean.replace(/--[^\r\n]*/g, '');
+  return clean;
 }
 
 export function parseCoinData(luaContent: string): CoinData[] {
-  const regex = /\{\s*surfer\s*=\s*"?([^",\s][^",]*?)"?,\s*board\s*=\s*"?([^",\s][^",]*?)"?,\s*avg_cpm\s*=\s*(\d+),\s*runs\s*=\s*(\d+)\s*\}/g;
+  const cleanContent = stripLuaComments(luaContent);
+  const blockRegex = /\{([^}]+)\}/g;
   const results: CoinData[] = [];
   let match;
-  while ((match = regex.exec(luaContent)) !== null) {
-    results.push({
-      surfer: match[1].replace(/^"|"$/g, '').trim(),
-      board: match[2].replace(/^"|"$/g, '').trim(),
-      avg_cpm: parseInt(match[3], 10),
-      runs: parseInt(match[4], 10)
-    });
+
+  while ((match = blockRegex.exec(cleanContent)) !== null) {
+    const block = match[1];
+    const surferMatch = block.match(/surfer\s*=\s*"?([^",\n\r]+?)"?\s*(?:,|$)/i);
+    const boardMatch = block.match(/board\s*=\s*"?([^",\n\r]+?)"?\s*(?:,|$)/i);
+    const avgCpmMatch = block.match(/avg_cpm\s*=\s*(\d+)/i);
+    const runsMatch = block.match(/runs\s*=\s*(\d+)/i);
+    const outdatedMatch = block.match(/outdated\s*=\s*(true|1|"true")/i);
+
+    if (surferMatch && boardMatch && avgCpmMatch && runsMatch) {
+      results.push({
+        surfer: surferMatch[1].replace(/^"|"$/g, '').trim(),
+        board: boardMatch[1].replace(/^"|"$/g, '').trim(),
+        avg_cpm: parseInt(avgCpmMatch[1], 10),
+        runs: parseInt(runsMatch[1], 10),
+        outdated: outdatedMatch ? true : false
+      });
+    }
   }
   return results;
 }
@@ -35,19 +56,32 @@ export interface ScoreData {
   board: string;
   avg_rppm: number;
   runs: number;
+  outdated?: boolean;
 }
 
 export function parseScoreData(luaContent: string): ScoreData[] {
-  const regex = /\{\s*surfer\s*=\s*"?([^",\s][^",]*?)"?,\s*board\s*=\s*"?([^",\s][^",]*?)"?,\s*avg_rppm\s*=\s*(\d+),\s*runs\s*=\s*(\d+)\s*\}/g;
+  const cleanContent = stripLuaComments(luaContent);
+  const blockRegex = /\{([^}]+)\}/g;
   const results: ScoreData[] = [];
   let match;
-  while ((match = regex.exec(luaContent)) !== null) {
-    results.push({
-      surfer: match[1].replace(/^"|"$/g, '').trim(),
-      board: match[2].replace(/^"|"$/g, '').trim(),
-      avg_rppm: parseInt(match[3], 10),
-      runs: parseInt(match[4], 10)
-    });
+
+  while ((match = blockRegex.exec(cleanContent)) !== null) {
+    const block = match[1];
+    const surferMatch = block.match(/surfer\s*=\s*"?([^",\n\r]+?)"?\s*(?:,|$)/i);
+    const boardMatch = block.match(/board\s*=\s*"?([^",\n\r]+?)"?\s*(?:,|$)/i);
+    const avgRppmMatch = block.match(/avg_rppm\s*=\s*(\d+)/i);
+    const runsMatch = block.match(/runs\s*=\s*(\d+)/i);
+    const outdatedMatch = block.match(/outdated\s*=\s*(true|1|"true")/i);
+
+    if (surferMatch && boardMatch && avgRppmMatch && runsMatch) {
+      results.push({
+        surfer: surferMatch[1].replace(/^"|"$/g, '').trim(),
+        board: boardMatch[1].replace(/^"|"$/g, '').trim(),
+        avg_rppm: parseInt(avgRppmMatch[1], 10),
+        runs: parseInt(runsMatch[1], 10),
+        outdated: outdatedMatch ? true : false
+      });
+    }
   }
   return results;
 }
