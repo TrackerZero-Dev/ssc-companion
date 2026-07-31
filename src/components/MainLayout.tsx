@@ -10,7 +10,7 @@ import { ContributeTab } from './ContributeTab';
 import { PrivacyPolicy } from './PrivacyPolicy';
 import { TermsOfService } from './TermsOfService';
 import { CreditsPage } from './CreditsPage';
-import { RoadmapPage } from './RoadmapPage';
+import { AboutUsPage } from './AboutUsPage';
 import { Moon, Sun, Info, ChevronUp, ArrowLeft, LayoutDashboard, Calculator, TrendingUp } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useToast } from '../contexts/ToastContext';
@@ -22,7 +22,7 @@ export function MainLayout() {
   const navigate = useNavigate();
   
   const pathParts = location.pathname.split('/').filter(Boolean);
-  const currentView = ['upgrade', 'farming', 'privacy', 'terms', 'credits', 'roadmap'].includes(pathParts[0]) ? pathParts[0] : 'hub';
+  const currentView = ['upgrade', 'farming', 'privacy', 'terms', 'credits', 'about'].includes(pathParts[0]) ? pathParts[0] : 'hub';
   const activeFarmingTab = (pathParts[0] === 'farming' && pathParts[1]) ? (pathParts[1] as 'info' | 'coin' | 'score' | 'contribute') : 'info';
   
   const scrollPositions = useRef<Record<string, number>>({});
@@ -75,7 +75,7 @@ export function MainLayout() {
     const pathParts = location.pathname.split('/').filter(Boolean);
     if (pathParts.length === 0) return;
 
-    const validTopRoutes = ['upgrade', 'farming', 'privacy', 'terms', 'credits', 'roadmap'];
+    const validTopRoutes = ['upgrade', 'farming', 'privacy', 'terms', 'credits', 'about'];
     const first = pathParts[0];
 
     if (!validTopRoutes.includes(first)) {
@@ -161,7 +161,7 @@ export function MainLayout() {
               {currentView === 'privacy' && <span className="ml-2 pl-2 border-l border-[var(--theme-border)] text-[var(--theme-muted)] text-sm sm:text-base font-normal">Privacy Policy</span>}
               {currentView === 'terms' && <span className="ml-2 pl-2 border-l border-[var(--theme-border)] text-[var(--theme-muted)] text-sm sm:text-base font-normal">Terms of Service</span>}
               {currentView === 'credits' && <span className="ml-2 pl-2 border-l border-[var(--theme-border)] text-[var(--theme-muted)] text-sm sm:text-base font-normal">Credits</span>}
-              {currentView === 'roadmap' && <span className="ml-2 pl-2 border-l border-[var(--theme-border)] text-[var(--theme-muted)] text-sm sm:text-base font-normal">Project Roadmap</span>}
+              {currentView === 'about' && <span className="ml-2 pl-2 border-l border-[var(--theme-border)] text-[var(--theme-muted)] text-sm sm:text-base font-normal">About Us</span>}
             </div>
           </div>
           <div className="flex items-center gap-2 sm:gap-4">
@@ -272,7 +272,7 @@ export function MainLayout() {
         {currentView === 'privacy' && <PrivacyPolicy />}
         {currentView === 'terms' && <TermsOfService />}
         {currentView === 'credits' && <CreditsPage onToggleDeveloper={toggleDeveloper} />}
-        {currentView === 'roadmap' && <RoadmapPage />}
+        {currentView === 'about' && <AboutUsPage />}
       </main>
 
       <footer className="mt-4 border-t border-[var(--theme-border)]/50 bg-[var(--theme-card)]/30 backdrop-blur-sm">
@@ -283,14 +283,13 @@ export function MainLayout() {
           <p className="text-sm text-[var(--theme-muted)] text-center">
             Not affiliated with SYBO Games or Kiloo.
           </p>
-          <div className="flex items-center justify-center gap-3 sm:gap-6 text-sm text-[var(--theme-muted)] mt-1">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 sm:gap-x-4 text-sm text-[var(--theme-muted)] mt-1">
             <button onClick={() => navigate('/credits')} className="hover:text-[var(--theme-fg)] transition-colors">Credits</button>
-            <span className="opacity-30 hidden sm:inline">•</span>
-            <button onClick={() => navigate('/roadmap')} className="hover:text-[var(--theme-fg)] transition-colors">Roadmap</button>
-          </div>
-          <div className="flex items-center justify-center gap-3 sm:gap-6 text-sm text-[var(--theme-muted)]">
+            <span className="opacity-30">•</span>
+            <button onClick={() => navigate('/about')} className="hover:text-[var(--theme-fg)] transition-colors">About Us</button>
+            <span className="opacity-30">•</span>
             <button onClick={() => navigate('/privacy')} className="hover:text-[var(--theme-fg)] transition-colors">Privacy Policy</button>
-            <span className="opacity-30 hidden sm:inline">•</span>
+            <span className="opacity-30">•</span>
             <button onClick={() => navigate('/terms')} className="hover:text-[var(--theme-fg)] transition-colors">Terms of Service</button>
           </div>
         </div>
