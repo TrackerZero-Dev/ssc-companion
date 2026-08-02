@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardHeader, CardTitle, CardContent, Input } from './ui';
-import { Coins, CirclePlay, TrendingUp, Plus, Minus, Calculator } from 'lucide-react';
+import { Coins, CirclePlay, TrendingUp, Plus, Minus, Calculator, Copy } from 'lucide-react';
 
 const surferUpgrades = [
   { level: 2, coins: 500, tokens: 1 },
@@ -55,15 +55,17 @@ export function UpgradeTab() {
     current: string;
     target: string;
     currentTokens: string;
+    quantity?: string;
   };
 
-  const [surfers, setSurfers] = useState<UpgradeItem[]>([{ id: '1', current: '1', target: '20', currentTokens: '0' }]);
-  const [boards, setBoards] = useState<UpgradeItem[]>([{ id: '1', current: '1', target: '20', currentTokens: '0' }]);
+  const [surfers, setSurfers] = useState<UpgradeItem[]>([{ id: '1', current: '1', target: '20', currentTokens: '0', quantity: '1' }]);
+  const [boards, setBoards] = useState<UpgradeItem[]>([{ id: '1', current: '1', target: '20', currentTokens: '0', quantity: '1' }]);
 
   const calculateCost = (item: UpgradeItem, data: { level: number; coins: number; tokens: number }[]) => {
     const current = item.current === '' ? 1 : parseInt(item.current) || 1;
     const target = item.target === '' ? 1 : parseInt(item.target) || 1;
     const currentTokens = item.currentTokens === '' ? 0 : parseInt(item.currentTokens) || 0;
+    const quantity = item.quantity === undefined || item.quantity === '' ? 1 : parseInt(item.quantity) || 1;
 
     let coins = 0;
     let tokens = 0;
@@ -82,11 +84,15 @@ export function UpgradeTab() {
 
     const neededTokens = Math.max(0, tokens - currentTokens);
 
-    return { coins, tokens, neededTokens };
+    return { 
+      coins: coins * quantity, 
+      tokens: tokens * quantity, 
+      neededTokens: neededTokens * quantity
+    };
   };
 
   const addSurfer = () => {
-    setSurfers([...surfers, { id: Math.random().toString(36).substr(2, 9), current: '1', target: '20', currentTokens: '0' }]);
+    setSurfers([...surfers, { id: Math.random().toString(36).substr(2, 9), current: '1', target: '20', currentTokens: '0', quantity: '1' }]);
   };
 
   const removeSurfer = (id: string) => {
@@ -97,8 +103,12 @@ export function UpgradeTab() {
     setSurfers(surfers.map(s => s.id === id ? { ...s, [field]: value } : s));
   };
 
+  const duplicateSurfer = (surfer: UpgradeItem) => {
+    setSurfers([...surfers, { ...surfer, id: Math.random().toString(36).substr(2, 9) }]);
+  };
+
   const addBoard = () => {
-    setBoards([...boards, { id: Math.random().toString(36).substr(2, 9), current: '1', target: '20', currentTokens: '0' }]);
+    setBoards([...boards, { id: Math.random().toString(36).substr(2, 9), current: '1', target: '20', currentTokens: '0', quantity: '1' }]);
   };
 
   const removeBoard = (id: string) => {
@@ -109,26 +119,50 @@ export function UpgradeTab() {
     setBoards(boards.map(b => b.id === id ? { ...b, [field]: value } : b));
   };
 
+  const duplicateBoard = (board: UpgradeItem) => {
+    setBoards([...boards, { ...board, id: Math.random().toString(36).substr(2, 9) }]);
+  };
+
   let grandTotalCoins = 0;
   let grandTotalSurferTokens = 0;
   let grandTotalBoardTokens = 0;
 
   let totalSurferCoins = 0;
+  let currentSurferIndex = 1;
+  let totalSurferCount = 0;
   const surferResults = surfers.map(s => {
     const res = calculateCost(s, surferUpgrades);
     grandTotalCoins += res.coins;
     totalSurferCoins += res.coins;
     grandTotalSurferTokens += res.neededTokens;
-    return { ...s, ...res };
+
+    const qty = s.quantity === '' ? 1 : parseInt(s.quantity || '1') || 1;
+    const startIndex = currentSurferIndex;
+    const endIndex = currentSurferIndex + qty - 1;
+    currentSurferIndex += qty;
+    totalSurferCount += qty;
+    const indexLabel = qty > 1 ? `${startIndex}-${endIndex}` : `${startIndex}`;
+
+    return { ...s, ...res, indexLabel };
   });
 
   let totalBoardCoins = 0;
+  let currentBoardIndex = 1;
+  let totalBoardCount = 0;
   const boardResults = boards.map(b => {
     const res = calculateCost(b, boardUpgrades);
     grandTotalCoins += res.coins;
     totalBoardCoins += res.coins;
     grandTotalBoardTokens += res.neededTokens;
-    return { ...b, ...res };
+
+    const qty = b.quantity === '' ? 1 : parseInt(b.quantity || '1') || 1;
+    const startIndex = currentBoardIndex;
+    const endIndex = currentBoardIndex + qty - 1;
+    currentBoardIndex += qty;
+    totalBoardCount += qty;
+    const indexLabel = qty > 1 ? `${startIndex}-${endIndex}` : `${startIndex}`;
+
+    return { ...b, ...res, indexLabel };
   });
 
   return (
@@ -156,14 +190,41 @@ export function UpgradeTab() {
               <>
                 {surferResults.map((surfer, index) => (
                   <div key={surfer.id} className="p-4 bg-[var(--theme-bg)] rounded-xl border border-[var(--theme-border)]/50 relative">
-                    <button
-                      onClick={() => removeSurfer(surfer.id)}
-                      className="absolute top-2 right-2 p-1 text-red-500 hover:bg-red-500/10 rounded-md transition-colors"
-                      title={t('upgrade.remove')}
-                    >
-                      <Minus size={16} />
-                    </button>
-                    <div className="text-xs font-semibold text-[var(--theme-muted)] uppercase tracking-wider mb-3">Surfer {index + 1}</div>
+                    <div className="absolute top-2 right-2 flex gap-1">
+                      <button
+                        onClick={() => duplicateSurfer(surfer)}
+                        className="p-1 text-[var(--theme-muted)] hover:text-[var(--theme-fg)] hover:bg-[var(--theme-border)]/50 rounded-md transition-colors"
+                        title="Duplicate"
+                      >
+                        <Copy size={16} />
+                      </button>
+                      <button
+                        onClick={() => removeSurfer(surfer.id)}
+                        className="p-1 text-red-500 hover:bg-red-500/10 rounded-md transition-colors"
+                        title={t('upgrade.remove')}
+                      >
+                        <Minus size={16} />
+                      </button>
+                    </div>
+                    <div className="flex items-center gap-2 mb-3 pr-16">
+                      <div className="text-xs font-semibold text-[var(--theme-muted)] uppercase tracking-wider">Surfer {surfer.indexLabel}</div>
+                      <div className="flex items-center gap-1 px-1.5 py-0.5 bg-[var(--theme-border)]/20 border border-[var(--theme-border)]/50 rounded-md">
+                        <span className="text-[10px] text-[var(--theme-muted)] font-bold">×</span>
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          value={surfer.quantity ?? '1'}
+                          onChange={(e) => updateSurfer(surfer.id, 'quantity', e.target.value)}
+                          onBlur={(e) => {
+                            if (!e.target.value || parseInt(e.target.value) < 1) {
+                              updateSurfer(surfer.id, 'quantity', '1');
+                            }
+                          }}
+                          onFocus={(e) => e.target.select()}
+                          className="w-5 bg-transparent text-xs font-semibold text-[var(--theme-fg)] focus:outline-none text-center p-0"
+                        />
+                      </div>
+                    </div>
                     <div className="grid grid-cols-2 gap-4 mb-4">
                       <Input label={t('upgrade.current_level')} type="number" min={1} max={20} value={surfer.current} onChange={(val) => updateSurfer(surfer.id, 'current', val as string)} />
                       <Input label={t('upgrade.target_level')} type="number" min={1} max={20} value={surfer.target} onChange={(val) => updateSurfer(surfer.id, 'target', val as string)} />
@@ -187,7 +248,7 @@ export function UpgradeTab() {
 
                 <div className="flex items-center justify-between pt-1">
                   <span className="text-xs text-[var(--theme-muted)]">
-                    {surfers.length} {surfers.length === 1 ? 'surfer' : 'surfers'} configured
+                    {totalSurferCount} {totalSurferCount === 1 ? 'surfer' : 'surfers'} configured
                   </span>
                   <button
                     onClick={addSurfer}
@@ -237,14 +298,41 @@ export function UpgradeTab() {
               <>
                 {boardResults.map((board, index) => (
                   <div key={board.id} className="p-4 bg-[var(--theme-bg)] rounded-xl border border-[var(--theme-border)]/50 relative">
-                    <button
-                      onClick={() => removeBoard(board.id)}
-                      className="absolute top-2 right-2 p-1 text-red-500 hover:bg-red-500/10 rounded-md transition-colors"
-                      title={t('upgrade.remove')}
-                    >
-                      <Minus size={16} />
-                    </button>
-                    <div className="text-xs font-semibold text-[var(--theme-muted)] uppercase tracking-wider mb-3">Board {index + 1}</div>
+                    <div className="absolute top-2 right-2 flex gap-1">
+                      <button
+                        onClick={() => duplicateBoard(board)}
+                        className="p-1 text-[var(--theme-muted)] hover:text-[var(--theme-fg)] hover:bg-[var(--theme-border)]/50 rounded-md transition-colors"
+                        title="Duplicate"
+                      >
+                        <Copy size={16} />
+                      </button>
+                      <button
+                        onClick={() => removeBoard(board.id)}
+                        className="p-1 text-red-500 hover:bg-red-500/10 rounded-md transition-colors"
+                        title={t('upgrade.remove')}
+                      >
+                        <Minus size={16} />
+                      </button>
+                    </div>
+                    <div className="flex items-center gap-2 mb-3 pr-16">
+                      <div className="text-xs font-semibold text-[var(--theme-muted)] uppercase tracking-wider">Board {board.indexLabel}</div>
+                      <div className="flex items-center gap-1 px-1.5 py-0.5 bg-[var(--theme-border)]/20 border border-[var(--theme-border)]/50 rounded-md">
+                        <span className="text-[10px] text-[var(--theme-muted)] font-bold">×</span>
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          value={board.quantity ?? '1'}
+                          onChange={(e) => updateBoard(board.id, 'quantity', e.target.value)}
+                          onBlur={(e) => {
+                            if (!e.target.value || parseInt(e.target.value) < 1) {
+                              updateBoard(board.id, 'quantity', '1');
+                            }
+                          }}
+                          onFocus={(e) => e.target.select()}
+                          className="w-5 bg-transparent text-xs font-semibold text-[var(--theme-fg)] focus:outline-none text-center p-0"
+                        />
+                      </div>
+                    </div>
                     <div className="grid grid-cols-2 gap-4 mb-4">
                       <Input label={t('upgrade.current_level')} type="number" min={1} max={20} value={board.current} onChange={(val) => updateBoard(board.id, 'current', val as string)} />
                       <Input label={t('upgrade.target_level')} type="number" min={1} max={20} value={board.target} onChange={(val) => updateBoard(board.id, 'target', val as string)} />
@@ -268,7 +356,7 @@ export function UpgradeTab() {
 
                 <div className="flex items-center justify-between pt-1">
                   <span className="text-xs text-[var(--theme-muted)]">
-                    {boards.length} {boards.length === 1 ? 'board' : 'boards'} configured
+                    {totalBoardCount} {totalBoardCount === 1 ? 'board' : 'boards'} configured
                   </span>
                   <button
                     onClick={addBoard}
