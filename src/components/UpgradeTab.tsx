@@ -220,7 +220,6 @@ export function UpgradeTab() {
                               updateSurfer(surfer.id, 'quantity', '1');
                             }
                           }}
-                          onFocus={(e) => e.target.select()}
                           className="w-5 bg-transparent text-xs font-semibold text-[var(--theme-fg)] focus:outline-none text-center p-0"
                         />
                       </div>
@@ -328,7 +327,6 @@ export function UpgradeTab() {
                               updateBoard(board.id, 'quantity', '1');
                             }
                           }}
-                          onFocus={(e) => e.target.select()}
                           className="w-5 bg-transparent text-xs font-semibold text-[var(--theme-fg)] focus:outline-none text-center p-0"
                         />
                       </div>

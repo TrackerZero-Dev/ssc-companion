@@ -182,11 +182,6 @@ export function Input({ value, onChange, placeholder, type = "text", label, min,
           value={displayValue}
           onChange={handleInputChange}
           onBlur={handleBlur}
-          onFocus={(e) => {
-            if (isNumeric) {
-              e.target.select();
-            }
-          }}
           placeholder={placeholder}
           className={`w-full px-4 py-2.5 border border-[var(--theme-border)] rounded-xl bg-[var(--theme-bg)]/50 font-mono text-sm focus:outline-none focus:border-[var(--theme-accent)] focus:ring-1 focus:ring-[var(--theme-accent)] transition-all placeholder:text-[var(--theme-muted)]/50 ${isNumeric ? 'px-11 text-center' : ''}`}
         />
