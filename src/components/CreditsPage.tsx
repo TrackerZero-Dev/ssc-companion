@@ -31,7 +31,7 @@ export function CreditsPage({ onToggleDeveloper }: { onToggleDeveloper?: () => v
           <div className="p-4 bg-[var(--theme-card)] rounded-xl border border-[var(--theme-border)] font-medium flex items-center justify-between">
             <span>TrackerZero</span>
             <a
-              href="https://discord.com/users/1486581354194796566"
+              href="https://discordapp.com/users/1486581354194796566"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 px-3 py-1.5 bg-[#5865F2] hover:bg-[#4752C4] text-white rounded-lg text-sm font-semibold transition-colors shadow-sm"
@@ -56,11 +56,11 @@ export function CreditsPage({ onToggleDeveloper }: { onToggleDeveloper?: () => v
             </div>
             <div className="flex items-center gap-2">
               <div className="w-1.5 h-1.5 rounded-full bg-[var(--theme-accent)]" />
-              u/Think_Primary1826
+              Zae Simpson
             </div>
             <div className="flex items-center gap-2">
               <div className="w-1.5 h-1.5 rounded-full bg-[var(--theme-accent)]" />
-              Zae Simpson
+              u/Think_Primary1826
             </div>
             <div className="flex items-center gap-2">
               <div className="w-1.5 h-1.5 rounded-full bg-[var(--theme-accent)]" />

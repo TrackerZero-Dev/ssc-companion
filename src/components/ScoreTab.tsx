@@ -250,7 +250,7 @@ export function ScoreTab({ data, loading, error, isDeveloper }: { data: ScoreDat
     const curRuns = runs || 0;
     const curAvgRppm = avgRppm || 0;
     
-    setAvgRppm(Math.round(((curAvgRppm * curRuns) + run_rppm) / (curRuns + 1)));
+    setAvgRppm(Math.floor(((curAvgRppm * curRuns) + run_rppm) / (curRuns + 1)));
     setRuns(curRuns + 1);
 
     addToast(`Run RPPM calculated: ${run_rppm.toLocaleString('en-US')}. Averages updated!`, 'success');

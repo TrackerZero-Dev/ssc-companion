@@ -2,13 +2,14 @@ import React, { useState } from 'react';
 import { ArrowUpDown, Search, ChevronLeft, ChevronRight, ArrowUp, ArrowDown, Plus, Minus, ExternalLink } from 'lucide-react';
 import { motion } from 'motion/react';
 
-export function Card({ children, className = '' }: { children: React.ReactNode, className?: string }) {
+export function Card({ children, className = '', id }: { children: React.ReactNode, className?: string, id?: string, key?: React.Key | string | number }) {
   return (
     <motion.div 
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
       className={`bg-[var(--theme-card)] border border-[var(--theme-border)] rounded-2xl shadow-sm hover:shadow-md transition-shadow overflow-hidden ${className}`}
+      id={id}
     >
       {children}
     </motion.div>
@@ -23,8 +24,8 @@ export function CardTitle({ children, className = '' }: { children: React.ReactN
   return <h2 className={`font-display text-xl font-semibold tracking-tight ${className}`}>{children}</h2>;
 }
 
-export function CardContent({ children, className = '' }: { children: React.ReactNode, className?: string }) {
-  return <div className={`p-6 ${className}`}>{children}</div>;
+export function CardContent({ children, className = '', id }: { children: React.ReactNode, className?: string, id?: string, key?: React.Key | string | number }) {
+  return <div className={`p-6 ${className}`} id={id}>{children}</div>;
 }
 
 export function Button({ children, onClick, className = '', variant = 'primary', title }: { children: React.ReactNode, onClick?: () => void, className?: string, variant?: 'primary' | 'success' | 'outline' | 'ghost', title?: string }) {

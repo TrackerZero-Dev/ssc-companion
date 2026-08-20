@@ -68,11 +68,11 @@ export function CoinTab({ data, loading, error, isDeveloper }: { data: CoinData[
     const curAvgCpm = avgCpm || 0;
     const runCpm = coins / dur;
     
-    setAvgCpm(Math.round(((curAvgCpm * curRuns) + runCpm) / (curRuns + 1)));
+    setAvgCpm(Math.floor(((curAvgCpm * curRuns) + runCpm) / (curRuns + 1)));
     setRuns(curRuns + 1);
     setNewDuration('');
     setNewCoins('');
-    addToast(`Run CPM calculated: ${Math.round(runCpm).toLocaleString('en-US')}. Averages updated!`, 'success');
+    addToast(`Run CPM calculated: ${Math.floor(runCpm).toLocaleString('en-US')}. Averages updated!`, 'success');
   };
 
   useEffect(() => {
