@@ -7,7 +7,6 @@ import { CoinTab } from './CoinTab';
 import { ScoreTab } from './ScoreTab';
 import { UpgradeTab } from './UpgradeTab';
 import { ContributeTab } from './ContributeTab';
-import { CombosPage } from './CombosPage';
 import { PrivacyPolicy } from './PrivacyPolicy';
 import { TermsOfService } from './TermsOfService';
 import { CreditsPage } from './CreditsPage';
@@ -23,7 +22,7 @@ export function MainLayout() {
   const navigate = useNavigate();
   
   const pathParts = location.pathname.split('/').filter(Boolean);
-  const currentView = ['upgrade', 'farming', 'combos', 'privacy', 'terms', 'credits', 'about'].includes(pathParts[0]) ? pathParts[0] : 'hub';
+  const currentView = ['upgrade', 'farming', 'privacy', 'terms', 'credits', 'about'].includes(pathParts[0]) ? pathParts[0] : 'hub';
   const activeFarmingTab = (pathParts[0] === 'farming' && pathParts[1]) ? (pathParts[1] as 'info' | 'coin' | 'score' | 'contribute') : 'info';
   
   const scrollPositions = useRef<Record<string, number>>({});
@@ -76,10 +75,10 @@ export function MainLayout() {
     const pathParts = location.pathname.split('/').filter(Boolean);
     if (pathParts.length === 0) return;
 
-    const validTopRoutes = ['upgrade', 'farming', 'combos', 'privacy', 'terms', 'credits', 'about'];
+    const validTopRoutes = ['upgrade', 'farming', 'privacy', 'terms', 'credits', 'about'];
     const first = pathParts[0];
 
-    if (!validTopRoutes.includes(first) || (first === 'combos' && !isDeveloper)) {
+    if (!validTopRoutes.includes(first)) {
       navigate('/', { replace: true });
       return;
     }
@@ -159,7 +158,6 @@ export function MainLayout() {
               </h1>
               {currentView === 'farming' && <span className="ml-2 pl-2 border-l border-[var(--theme-border)] text-[var(--theme-muted)] text-sm sm:text-base font-normal">Farming Calculators</span>}
               {currentView === 'upgrade' && <span className="ml-2 pl-2 border-l border-[var(--theme-border)] text-[var(--theme-muted)] text-sm sm:text-base font-normal">Upgrade Costs</span>}
-              {currentView === 'combos' && <span className="ml-2 pl-2 border-l border-[var(--theme-border)] text-[var(--theme-muted)] text-sm sm:text-base font-normal">Combo Insights</span>}
               {currentView === 'privacy' && <span className="ml-2 pl-2 border-l border-[var(--theme-border)] text-[var(--theme-muted)] text-sm sm:text-base font-normal">Privacy Policy</span>}
               {currentView === 'terms' && <span className="ml-2 pl-2 border-l border-[var(--theme-border)] text-[var(--theme-muted)] text-sm sm:text-base font-normal">Terms of Service</span>}
               {currentView === 'credits' && <span className="ml-2 pl-2 border-l border-[var(--theme-border)] text-[var(--theme-muted)] text-sm sm:text-base font-normal">Credits</span>}
@@ -214,7 +212,7 @@ export function MainLayout() {
               </p>
             </div>
             
-            <div className={`grid grid-cols-1 sm:grid-cols-2 ${isDeveloper ? 'lg:grid-cols-3 max-w-4xl' : 'max-w-3xl'} gap-4 mx-auto w-full`}>
+            <div className={`grid grid-cols-1 sm:grid-cols-2 max-w-3xl gap-4 mx-auto w-full`}>
             <button
               onClick={() => navigate('/farming')}
               className="text-left p-5 rounded-2xl bg-[var(--theme-card)] border border-[var(--theme-border)] hover:border-[var(--theme-accent)] hover:shadow-md transition-all group relative flex flex-col sm:flex-row items-start gap-4"
@@ -244,23 +242,6 @@ export function MainLayout() {
                 </p>
               </div>
             </button>
-            
-            {isDeveloper && (
-              <button
-                onClick={() => navigate('/combos')}
-                className="text-left p-5 rounded-2xl bg-[var(--theme-card)] border border-[var(--theme-border)] hover:border-[var(--theme-accent)] hover:shadow-md transition-all group relative flex flex-col sm:flex-row items-start gap-4 sm:col-span-2 lg:col-span-1"
-              >
-                <div className="w-12 h-12 shrink-0 rounded-xl bg-[var(--theme-accent)]/10 flex items-center justify-center text-[var(--theme-accent)]">
-                  <Info size={24} />
-                </div>
-                <div>
-                  <h2 className="text-lg font-bold mb-1 font-display">Combo Insights</h2>
-                  <p className="text-sm text-[var(--theme-muted)] leading-snug">
-                    Discover top-tier combinations, synergy strategies, and detailed perk breakdowns.
-                  </p>
-                </div>
-              </button>
-            )}
           </div>
           </div>
         )}
@@ -285,12 +266,6 @@ export function MainLayout() {
         {currentView === 'upgrade' && (
           <div className="animate-in fade-in duration-500">
             <UpgradeTab />
-          </div>
-        )}
-
-        {currentView === 'combos' && (
-          <div className="animate-in fade-in duration-500">
-            <CombosPage />
           </div>
         )}
         
