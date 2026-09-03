@@ -1,0 +1,219 @@
+import React from 'react';
+import { Star, Zap, CirclePlay, TrendingUp, User } from 'lucide-react';
+import { CardTheme } from '../../lib/themes';
+import { EntityDetails } from '../../utils/comboApi';
+
+export interface ComboCardProps {
+  cardRef: React.RefObject<HTMLDivElement | null>;
+  scale: number;
+  version: 'minimal' | 'detailed';
+  theme: CardTheme;
+  surfer: EntityDetails;
+  board: EntityDetails;
+  crew: [string, string, string];
+  crewImageSrcs: [string, string, string];
+  surferImageSrc: string;
+  boardImageSrc: string;
+  activeComboScore: { avg_rppm: number; runs: number };
+  activeComboCoin: { avg_cpm: number; runs: number };
+}
+
+export function ComboCard({
+  cardRef,
+  scale,
+  version,
+  theme,
+  surfer,
+  board,
+  crew,
+  crewImageSrcs,
+  surferImageSrc,
+  boardImageSrc,
+  activeComboScore,
+  activeComboCoin
+}: ComboCardProps) {
+  return (
+    <div
+      style={{
+        transform: `scale(${scale})`,
+        transformOrigin: 'top left',
+        width: version === 'detailed' ? 800 : 450,
+        transition: 'transform 0.2s ease-out'
+      }}
+    >
+      {theme.fontUrl && (
+        <style dangerouslySetInnerHTML={{ __html: `@import url('${theme.fontUrl}');` }} />
+      )}
+      <div 
+        ref={cardRef}
+        className="relative overflow-hidden shadow-2xl transition-all duration-300 rounded-[2rem] flex flex-col shrink-0 origin-top"
+        style={{
+          background: theme.background,
+          color: theme.color,
+          width: version === 'detailed' ? '800px' : '450px',
+          minWidth: version === 'detailed' ? '800px' : '450px',
+          minHeight: version === 'detailed' ? '600px' : '480px',
+          fontFamily: theme.fontFamily,
+        }}
+      >
+        {/* Card Header / Title */}
+        <div className="p-8 pb-4 flex justify-between items-start z-10">
+          <div>
+            <p className="text-sm font-bold uppercase tracking-widest opacity-80 mb-1">Combo Profile</p>
+            <h2 className="text-4xl font-display font-bold tracking-tight">
+              {surfer.name} & {board.name}
+            </h2>
+
+          </div>
+        </div>
+
+        <div className={`p-8 flex-1 grid gap-8 z-10 ${version === 'detailed' ? 'grid-cols-2' : 'grid-cols-1'}`}>
+          
+          {/* Left Column (Images & Stats) */}
+          <div className="flex flex-col gap-6">
+            <div 
+              className="flex justify-center items-center p-6 rounded-3xl backdrop-blur-md border h-64 shrink-0"
+              style={{ backgroundColor: theme.cardBg, borderColor: theme.borderColor }}
+            >
+              <div className="w-40 h-48 flex items-center justify-center shrink-0">
+                {surferImageSrc ? (
+                  <img 
+                    src={surferImageSrc} 
+                    alt={surfer.name} 
+                    className="max-w-full max-h-full object-contain drop-shadow-xl z-20"
+                    referrerPolicy="no-referrer"
+                    onError={(e) => console.error("Surfer image load error:", e)}
+                  />
+                ) : (
+                  <div className="animate-pulse w-full h-full bg-black/10 rounded-xl" />
+                )}
+              </div>
+              <div className="mx-2 text-3xl font-light opacity-50 shrink-0">+</div>
+              <div className="w-32 h-42 flex items-center justify-center shrink-0">
+                {boardImageSrc ? (
+                  <img 
+                    src={boardImageSrc} 
+                    alt={board.name} 
+                    className="max-w-full max-h-full object-contain drop-shadow-xl z-20"
+                    referrerPolicy="no-referrer"
+                    onError={(e) => console.error("Board image load error:", e)}
+                  />
+                ) : (
+                  <div className="animate-pulse w-full h-full bg-black/10 rounded-xl" />
+                )}
+              </div>
+            </div>
+
+            {/* Crew Portraits */}
+            <div className="grid grid-cols-3 gap-4">
+              {[0, 1, 2].map((i) => (
+                <div 
+                  key={i} 
+                  className="flex flex-col items-center justify-center p-3 rounded-3xl backdrop-blur-md border h-28 shrink-0" 
+                  style={{ backgroundColor: theme.cardBg, borderColor: theme.borderColor }}
+                >
+                  <div className="w-12 h-12 rounded-xl overflow-hidden mb-2 bg-black/10 flex items-center justify-center border border-black/5 shadow-inner">
+                    {crewImageSrcs[i] ? (
+                      <img 
+                        src={crewImageSrcs[i]} 
+                        alt={crew[i]} 
+                        className="w-full h-full object-cover" 
+                        referrerPolicy="no-referrer"
+                      />
+                    ) : (
+                      <User size={20} className="opacity-20" />
+                    )}
+                  </div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider opacity-80 text-center leading-tight">
+                    {crew[i] || 'Empty Slot'}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {/* Stats */}
+            <div className="grid grid-cols-2 gap-4">
+              <div 
+                className="p-4 rounded-3xl backdrop-blur-md border flex flex-col items-center justify-center text-center"
+                style={{ backgroundColor: theme.cardBg, borderColor: theme.borderColor }}
+              >
+                <TrendingUp size={24} className="mb-2 opacity-80" />
+                <p className="text-2xl font-bold font-display">{activeComboScore.avg_rppm ? activeComboScore.avg_rppm.toLocaleString() : '?'}</p>
+                <p className="text-xs uppercase tracking-wider font-semibold opacity-80">Avg RPPM</p>
+                {activeComboScore.runs > 0 && <p className="text-[10px] mt-1 opacity-60">Based on {activeComboScore.runs} runs</p>}
+              </div>
+              <div 
+                className="p-4 rounded-3xl backdrop-blur-md border flex flex-col items-center justify-center text-center"
+                style={{ backgroundColor: theme.cardBg, borderColor: theme.borderColor }}
+              >
+                <CirclePlay size={24} className="mb-2 opacity-80" />
+                <p className="text-2xl font-bold font-display">{activeComboCoin.avg_cpm ? activeComboCoin.avg_cpm.toLocaleString() : '?'}</p>
+                <p className="text-xs uppercase tracking-wider font-semibold opacity-80">Avg CPM</p>
+                {activeComboCoin.runs > 0 && <p className="text-[10px] mt-1 opacity-60">Based on {activeComboCoin.runs} runs</p>}
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column (Perks) - Only in detailed mode */}
+          {version === 'detailed' && (
+            <div className="flex flex-col gap-4">
+              <div 
+                className="p-6 rounded-3xl backdrop-blur-md border flex flex-col gap-4 h-full"
+                style={{ backgroundColor: theme.cardBg, borderColor: theme.borderColor }}
+              >
+                <h3 className="font-display font-bold text-xl flex items-center gap-2">
+                  <Star size={20} /> {surfer.name}'s Perks
+                </h3>
+                <div className="flex flex-col gap-4">
+                  {surfer.perks.length > 0 ? surfer.perks.map((perk, i) => (
+                    <div key={i} className="flex flex-col gap-1 border-l-2 pl-3" style={{ borderColor: theme.color }}>
+                      <span className="font-bold text-sm">{perk.name}</span>
+                      <span className="text-xs opacity-90 leading-relaxed">{perk.description}</span>
+                      {perk.levels && perk.levels.length > 0 && (
+                        <span className="text-[10px] uppercase font-bold tracking-wider mt-1 opacity-80">
+                          Max {perk.statLabel || 'Value'}: {perk.levels[perk.levels.length - 1]}
+                        </span>
+                      )}
+                    </div>
+                  )) : (
+                    <span className="text-sm opacity-60 italic">No perks found or fetching...</span>
+                  )}
+                </div>
+              </div>
+
+              <div 
+                className="p-6 rounded-3xl backdrop-blur-md border flex flex-col gap-4 h-full"
+                style={{ backgroundColor: theme.cardBg, borderColor: theme.borderColor }}
+              >
+                <h3 className="font-display font-bold text-xl flex items-center gap-2">
+                  <Zap size={20} /> {board.name}'s Perks
+                </h3>
+                <div className="flex flex-col gap-4">
+                  {board.perks.length > 0 ? board.perks.map((perk, i) => (
+                    <div key={i} className="flex flex-col gap-1 border-l-2 pl-3" style={{ borderColor: theme.color }}>
+                      <span className="font-bold text-sm">{perk.name}</span>
+                      <span className="text-xs opacity-90 leading-relaxed">{perk.description}</span>
+                      {perk.levels && perk.levels.length > 0 && (
+                        <span className="text-[10px] uppercase font-bold tracking-wider mt-1 opacity-80">
+                          Max {perk.statLabel || 'Value'}: {perk.levels[perk.levels.length - 1]}
+                        </span>
+                      )}
+                    </div>
+                  )) : (
+                    <span className="text-sm opacity-60 italic">No perks found or fetching...</span>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="px-8 pb-8 pt-2 flex justify-between items-center opacity-70 z-10">
+          <span className="text-xs font-bold tracking-widest uppercase">SSC Companion</span>
+          <span className="text-[10px]">Fandom Wiki</span>
+        </div>
+        
+      </div>
+    </div>
+  );
+}

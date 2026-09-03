@@ -28,7 +28,7 @@ export function CardContent({ children, className = '', id }: { children: React.
   return <div className={`p-6 ${className}`} id={id}>{children}</div>;
 }
 
-export function Button({ children, onClick, className = '', variant = 'primary', title }: { children: React.ReactNode, onClick?: () => void, className?: string, variant?: 'primary' | 'success' | 'outline' | 'ghost', title?: string }) {
+export function Button({ children, onClick, className = '', variant = 'primary', title, disabled }: { children: React.ReactNode, onClick?: () => void, className?: string, variant?: 'primary' | 'success' | 'outline' | 'ghost', title?: string, disabled?: boolean }) {
   const baseStyle = "inline-flex items-center justify-center px-4 py-2.5 rounded-xl font-medium transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[var(--theme-bg)] focus:ring-[var(--theme-accent)] active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none";
   const variants = {
     primary: "bg-[var(--theme-accent)] text-white shadow-sm hover:opacity-90 hover:shadow-md",
@@ -37,7 +37,7 @@ export function Button({ children, onClick, className = '', variant = 'primary',
     ghost: "bg-transparent text-[var(--theme-fg)] hover:bg-[var(--theme-bg)]/50 border-transparent"
   };
   return (
-    <button onClick={onClick} className={`${baseStyle} ${variants[variant]} ${className}`} title={title}>
+    <button onClick={onClick} className={`${baseStyle} ${variants[variant]} ${className}`} title={title} disabled={disabled}>
       {children}
     </button>
   );
@@ -200,7 +200,7 @@ export function Input({ value, onChange, placeholder, type = "text", label, min,
   );
 }
 
-export function Table({ headers, rows, onRowClick }: { headers: string[], rows: (React.ReactNode | string | number)[][], onRowClick?: (row: any[]) => void }) {
+export function Table({ headers, rows, onRowClick }: { headers: string[], rows: (React.ReactNode | string | number | { sortValue: any, content: React.ReactNode })[][], onRowClick?: (row: any[]) => void }) {
   const [sortCol, setSortCol] = useState<number | null>(null);
   const [sortAsc, setSortAsc] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -228,6 +228,9 @@ export function Table({ headers, rows, onRowClick }: { headers: string[], rows: 
 
   const getCellString = (cell: any): string => {
     if (cell === null || cell === undefined) return '';
+    if (typeof cell === 'object' && cell !== null && 'sortValue' in cell && 'content' in cell) {
+      return getCellString(cell.content);
+    }
     if (typeof cell === 'string' || typeof cell === 'number' || typeof cell === 'boolean') {
       return String(cell);
     }
@@ -256,8 +259,26 @@ export function Table({ headers, rows, onRowClick }: { headers: string[], rows: 
       return sortAsc ? aVal - bVal : bVal - aVal;
     }
     
-    const aStr = getCellString(aVal).toLowerCase();
-    const bStr = getCellString(bVal).toLowerCase();
+    let aStr = getCellString(aVal);
+    let bStr = getCellString(bVal);
+
+    const parseNum = (str) => {
+      const match = str.replace(/,/g, '').match(/^-?\d+(\.\d+)?/);
+      if (match) {
+        return parseFloat(match[0]);
+      }
+      return null;
+    };
+    
+    const aNum = parseNum(aStr);
+    const bNum = parseNum(bStr);
+
+    if (aNum !== null && bNum !== null) {
+      return sortAsc ? aNum - bNum : bNum - aNum;
+    }
+
+    aStr = aStr.toLowerCase();
+    bStr = bStr.toLowerCase();
     
     if (aStr < bStr) return sortAsc ? -1 : 1;
     if (aStr > bStr) return sortAsc ? 1 : -1;
@@ -318,9 +339,11 @@ export function Table({ headers, rows, onRowClick }: { headers: string[], rows: 
                     <td key={j} className="px-4 py-3 text-sm font-medium">
                       {React.isValidElement(cell) ? (
                         cell
-                      ) : j === 2 || j === 3 ? (
-                        <span className="font-mono text-[var(--theme-accent)]">
-                          {typeof cell === 'number' ? cell.toLocaleString('en-US') : cell}
+                      ) : typeof cell === 'object' && cell !== null && 'content' in cell ? (
+                        (cell as any).content
+                      ) : typeof cell === 'number' ? (
+                        <span className="font-mono">
+                          {cell.toLocaleString('en-US')}
                         </span>
                       ) : (j === 0 || j === 1) && typeof cell === 'string' && cell.trim() ? (
                         <a
@@ -333,7 +356,7 @@ export function Table({ headers, rows, onRowClick }: { headers: string[], rows: 
                           {cell}
                         </a>
                       ) : (
-                        cell
+                        String(cell)
                       )}
                     </td>
                   ))}

@@ -11,7 +11,8 @@ import { PrivacyPolicy } from './PrivacyPolicy';
 import { TermsOfService } from './TermsOfService';
 import { CreditsPage } from './CreditsPage';
 import { AboutUsPage } from './AboutUsPage';
-import { Moon, Sun, Info, ChevronUp, ArrowLeft, LayoutDashboard, Calculator, TrendingUp } from 'lucide-react';
+import { ComboCardGenerator } from './ComboCardGenerator';
+import { Moon, Sun, Info, ChevronUp, ArrowLeft, LayoutDashboard, Calculator, TrendingUp, Image as ImageIcon } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useToast } from '../contexts/ToastContext';
 
@@ -22,7 +23,7 @@ export function MainLayout() {
   const navigate = useNavigate();
   
   const pathParts = location.pathname.split('/').filter(Boolean);
-  const currentView = ['upgrade', 'farming', 'privacy', 'terms', 'credits', 'about'].includes(pathParts[0]) ? pathParts[0] : 'hub';
+  const currentView = ['upgrade', 'farming', 'privacy', 'terms', 'credits', 'about', 'combo-cards'].includes(pathParts[0]) ? pathParts[0] : 'hub';
   const activeFarmingTab = (pathParts[0] === 'farming' && pathParts[1]) ? (pathParts[1] as 'info' | 'coin' | 'score' | 'contribute') : 'info';
   
   const scrollPositions = useRef<Record<string, number>>({});
@@ -75,10 +76,10 @@ export function MainLayout() {
     const pathParts = location.pathname.split('/').filter(Boolean);
     if (pathParts.length === 0) return;
 
-    const validTopRoutes = ['upgrade', 'farming', 'privacy', 'terms', 'credits', 'about'];
+    const validTopRoutes = ['upgrade', 'farming', 'privacy', 'terms', 'credits', 'about', 'combo-cards'];
     const first = pathParts[0];
 
-    if (!validTopRoutes.includes(first)) {
+    if (!validTopRoutes.includes(first) || (first === 'combo-cards' && !isDeveloper)) {
       navigate('/', { replace: true });
       return;
     }
@@ -162,6 +163,7 @@ export function MainLayout() {
               {currentView === 'terms' && <span className="ml-2 pl-2 border-l border-[var(--theme-border)] text-[var(--theme-muted)] text-sm sm:text-base font-normal">Terms of Service</span>}
               {currentView === 'credits' && <span className="ml-2 pl-2 border-l border-[var(--theme-border)] text-[var(--theme-muted)] text-sm sm:text-base font-normal">Credits</span>}
               {currentView === 'about' && <span className="ml-2 pl-2 border-l border-[var(--theme-border)] text-[var(--theme-muted)] text-sm sm:text-base font-normal">About Us</span>}
+              {currentView === 'combo-cards' && <span className="ml-2 pl-2 border-l border-[var(--theme-border)] text-[var(--theme-muted)] text-sm sm:text-base font-normal">Combo Cards (WIP)</span>}
             </div>
           </div>
           <div className="flex items-center gap-2 sm:gap-4">
@@ -212,7 +214,7 @@ export function MainLayout() {
               </p>
             </div>
             
-            <div className={`grid grid-cols-1 sm:grid-cols-2 max-w-3xl gap-4 mx-auto w-full`}>
+            <div className={`grid grid-cols-1 sm:grid-cols-2 ${isDeveloper ? 'lg:grid-cols-3 max-w-4xl' : 'max-w-3xl'} gap-4 mx-auto w-full`}>
             <button
               onClick={() => navigate('/farming')}
               className="text-left p-5 rounded-2xl bg-[var(--theme-card)] border border-[var(--theme-border)] hover:border-[var(--theme-accent)] hover:shadow-md transition-all group relative flex flex-col sm:flex-row items-start gap-4"
@@ -242,6 +244,23 @@ export function MainLayout() {
                 </p>
               </div>
             </button>
+            
+            {isDeveloper && (
+              <button
+                onClick={() => navigate('/combo-cards')}
+                className="text-left p-5 rounded-2xl bg-[var(--theme-card)] border border-[var(--theme-border)] hover:border-[var(--theme-accent)] hover:shadow-md transition-all group relative flex flex-col sm:flex-row items-start gap-4 sm:col-span-2 lg:col-span-1"
+              >
+                <div className="w-12 h-12 shrink-0 rounded-xl bg-[var(--theme-accent)]/10 flex items-center justify-center text-[var(--theme-accent)]">
+                  <ImageIcon size={24} />
+                </div>
+                <div>
+                  <h2 className="text-lg font-bold mb-1 font-display">Combo Cards (WIP)</h2>
+                  <p className="text-sm text-[var(--theme-muted)] leading-snug">
+                    Generate shareable info cards for Surfer & Board combos.
+                  </p>
+                </div>
+              </button>
+            )}
           </div>
           </div>
         )}
@@ -266,6 +285,12 @@ export function MainLayout() {
         {currentView === 'upgrade' && (
           <div className="animate-in fade-in duration-500">
             <UpgradeTab />
+          </div>
+        )}
+
+        {currentView === 'combo-cards' && (
+          <div className="animate-in fade-in duration-500">
+            <ComboCardGenerator scoreData={scoreData} coinData={coinData} />
           </div>
         )}
         

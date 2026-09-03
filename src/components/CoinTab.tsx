@@ -13,6 +13,9 @@ export function CoinTab({ data, loading, error, isDeveloper }: { data: CoinData[
   const [importStr, setImportStr] = useState('');
   const [surfer, setSurfer] = useState('');
   const [board, setBoard] = useState('');
+  const [crew1, setCrew1] = useState('');
+  const [crew2, setCrew2] = useState('');
+  const [crew3, setCrew3] = useState('');
   const [avgCpm, setAvgCpm] = useState<number>(0);
   const [runs, setRuns] = useState<number>(0);
   const [isOutdated, setIsOutdated] = useState<boolean>(false);
@@ -39,6 +42,9 @@ export function CoinTab({ data, loading, error, isDeveloper }: { data: CoinData[
     
     const mSurfer = cleanedStr.match(/surfer\s*=\s*"([^"]+)"/) || cleanedStr.match(/surfer\s*=\s*([^,]+)/);
     const mBoard = cleanedStr.match(/board\s*=\s*"([^"]+)"/) || cleanedStr.match(/board\s*=\s*([^,]+)/);
+    const mCrew1 = cleanedStr.match(/crew1\s*=\s*"([^"]+)"/) || cleanedStr.match(/crew1\s*=\s*([^,]+)/);
+    const mCrew2 = cleanedStr.match(/crew2\s*=\s*"([^"]+)"/) || cleanedStr.match(/crew2\s*=\s*([^,]+)/);
+    const mCrew3 = cleanedStr.match(/crew3\s*=\s*"([^"]+)"/) || cleanedStr.match(/crew3\s*=\s*([^,]+)/);
     const mAvgCpm = cleanedStr.match(/avg_cpm\s*=\s*([\d\.]+)/);
     const mRuns = cleanedStr.match(/runs\s*=\s*([\d\.]+)/);
     const mOutdated = cleanedStr.match(/outdated\s*=\s*(true|1|"true")/i);
@@ -46,6 +52,9 @@ export function CoinTab({ data, loading, error, isDeveloper }: { data: CoinData[
     if (mSurfer || mBoard || mAvgCpm || mRuns) {
       if (mSurfer) setSurfer(mSurfer[1].trim());
       if (mBoard) setBoard(mBoard[1].trim());
+      if (mCrew1) setCrew1(mCrew1[1].trim()); else setCrew1('');
+      if (mCrew2) setCrew2(mCrew2[1].trim()); else setCrew2('');
+      if (mCrew3) setCrew3(mCrew3[1].trim()); else setCrew3('');
       if (mAvgCpm) setAvgCpm(parseInt(mAvgCpm[1], 10));
       if (mRuns) setRuns(parseInt(mRuns[1], 10));
       setIsOutdated(!!mOutdated);
@@ -77,8 +86,11 @@ export function CoinTab({ data, loading, error, isDeveloper }: { data: CoinData[
 
   useEffect(() => {
     const outdatedPart = isOutdated ? ', outdated = true' : '';
-    setOutputCode(`{ surfer = "${surfer}", board = "${board}", avg_cpm = ${avgCpm}, runs = ${runs}${outdatedPart} },`);
-  }, [surfer, board, avgCpm, runs, isOutdated]);
+    const crew1Part = crew1 ? `, crew1 = "${crew1}"` : '';
+    const crew2Part = crew2 ? `, crew2 = "${crew2}"` : '';
+    const crew3Part = crew3 ? `, crew3 = "${crew3}"` : '';
+    setOutputCode(`{ surfer = "${surfer}", board = "${board}"${crew1Part}${crew2Part}${crew3Part}, avg_cpm = ${avgCpm}, runs = ${runs}${outdatedPart} },`);
+  }, [surfer, board, crew1, crew2, crew3, avgCpm, runs, isOutdated]);
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(outputCode).then(() => {
@@ -88,24 +100,39 @@ export function CoinTab({ data, loading, error, isDeveloper }: { data: CoinData[
     });
   };
 
-  const headers = [t('table.surfer'), t('table.board'), t('table.avg_cpm'), t('table.runs')];
-  const rows = data.map(d => [
-    d.surfer,
-    d.board,
-    <div className="inline-flex items-center gap-1.5" key={`cpm-${d.surfer}-${d.board}`}>
-      <span className="font-mono text-[var(--theme-accent)]">{d.avg_cpm.toLocaleString('en-US')}</span>
-      {d.outdated && (
-        <div className="relative group/tooltip inline-flex items-center" onClick={(e) => e.stopPropagation()}>
-          <AlertTriangle size={15} strokeWidth={2.5} className="text-amber-600 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300 transition-colors cursor-help" />
-          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-max px-2.5 py-1.5 rounded-lg bg-gray-900 dark:bg-gray-100 text-gray-50 dark:text-gray-900 text-xs font-semibold shadow-xl opacity-0 pointer-events-none group-hover/tooltip:opacity-100 transition-all scale-95 group-hover/tooltip:scale-100 z-50 origin-bottom">
-            Combo stats are outdated
-            <div className="absolute top-full left-1/2 -translate-x-1/2 border-[5px] border-transparent border-t-gray-900 dark:border-t-gray-100"></div>
+  const headers = [t('table.surfer'), t('table.board'), 'Crew', t('table.avg_cpm'), t('table.runs')];
+  const rows = data.map(d => {
+    const crewMembers = [d.crew1, d.crew2, d.crew3].filter(Boolean);
+    const crewNode = crewMembers.length > 0 ? (
+      <div className="flex flex-wrap items-center gap-1">
+        {crewMembers.map((crew, idx) => (
+          <React.Fragment key={idx}>
+            <a href={`https://subway-surfer-city.fandom.com/wiki/${encodeURIComponent(String(crew).trim().replace(/\s+/g, '_'))}`} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--theme-accent)] hover:underline transition-colors cursor-pointer" onClick={(e) => e.stopPropagation()}>{crew}</a>
+            {idx < crewMembers.length - 1 && <span className="text-[var(--theme-fg)]">, </span>}
+          </React.Fragment>
+        ))}
+      </div>
+    ) : '-';
+    
+    return [
+      d.surfer,
+      d.board,
+      { sortValue: crewMembers.join(', '), content: crewNode },
+      <div className="inline-flex items-center gap-1.5" key={`cpm-${d.surfer}-${d.board}`}>
+        <span className="font-mono text-[var(--theme-accent)]">{d.avg_cpm.toLocaleString('en-US')}</span>
+        {d.outdated && (
+          <div className="relative group/tooltip inline-flex items-center" onClick={(e) => e.stopPropagation()}>
+            <AlertTriangle size={15} strokeWidth={2.5} className="text-amber-600 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300 transition-colors cursor-help" />
+            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-max px-2.5 py-1.5 rounded-lg bg-gray-900 dark:bg-gray-100 text-gray-50 dark:text-gray-900 text-xs font-semibold shadow-xl opacity-0 pointer-events-none group-hover/tooltip:opacity-100 transition-all scale-95 group-hover/tooltip:scale-100 z-50 origin-bottom">
+              Combo stats are outdated
+              <div className="absolute top-full left-1/2 -translate-x-1/2 border-[5px] border-transparent border-t-gray-900 dark:border-t-gray-100"></div>
+            </div>
           </div>
-        </div>
-      )}
-    </div>,
-    d.runs
-  ]);
+        )}
+      </div>,
+      d.runs
+    ];
+  });
 
   const calcViewerCpm = () => {
     const d = parseFloat(vDurationCpm) || 0;
@@ -243,6 +270,11 @@ export function CoinTab({ data, loading, error, isDeveloper }: { data: CoinData[
                 <Input label="Surfer" value={surfer} onChange={setSurfer} placeholder="e.g. Lilah" />
                 <Input label="Board" value={board} onChange={setBoard} placeholder="e.g. Cobweb" />
               </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <Input label="Crew 1" value={crew1} onChange={setCrew1} placeholder="e.g. Ninja One" />
+                <Input label="Crew 2" value={crew2} onChange={setCrew2} placeholder="e.g. Billy" />
+                <Input label="Crew 3" value={crew3} onChange={setCrew3} placeholder="e.g. Noon" />
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Input label="Avg CPM" type="number" min={0} value={avgCpm} onChange={(v) => setAvgCpm(Number(v))} />
                 <Input label="Total Runs" type="number" min={0} value={runs} onChange={(v) => setRuns(Number(v))} />
@@ -339,12 +371,18 @@ export function CoinTab({ data, loading, error, isDeveloper }: { data: CoinData[
                 if (isDeveloper) {
                   setSurfer(String(rSurfer));
                   setBoard(String(rBoard));
+                  setCrew1(rawItem.crew1 || '');
+                  setCrew2(rawItem.crew2 || '');
+                  setCrew3(rawItem.crew3 || '');
                   setAvgCpm(rCpm);
                   setRuns(rRuns);
                   const outdatedVal = !!rawItem.outdated;
                   setIsOutdated(outdatedVal);
                   const outdatedStr = outdatedVal ? ', outdated = true' : '';
-                  setImportStr(`{ surfer = "${rSurfer}", board = "${rBoard}", avg_cpm = ${rCpm}, runs = ${rRuns}${outdatedStr} },`);
+                  const crew1Str = rawItem.crew1 ? `, crew1 = "${rawItem.crew1}"` : '';
+                  const crew2Str = rawItem.crew2 ? `, crew2 = "${rawItem.crew2}"` : '';
+                  const crew3Str = rawItem.crew3 ? `, crew3 = "${rawItem.crew3}"` : '';
+                  setImportStr(`{ surfer = "${rSurfer}", board = "${rBoard}"${crew1Str}${crew2Str}${crew3Str}, avg_cpm = ${rCpm}, runs = ${rRuns}${outdatedStr} },`);
                 }
                 addToast(`Loaded stats for ${rSurfer} (${rBoard})`, 'info');
               }}
