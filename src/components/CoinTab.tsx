@@ -6,7 +6,8 @@ import { CoinData } from '../utils/fandomApi';
 import { Calculator, Coins, Copy, Code, ListPlus, Wand2, Plus, ArrowRight, ExternalLink, Clock, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { useToast } from '../contexts/ToastContext';
 
-export function CoinTab({ data, loading, error, isDeveloper }: { data: CoinData[], loading: boolean, error: string | null, isDeveloper: boolean }) {
+import { Image as ImageIcon } from 'lucide-react';
+export function CoinTab({ data, loading, error, isDeveloper, onOpenComboCard }: { data: CoinData[], loading: boolean, error: string | null, isDeveloper: boolean, onOpenComboCard?: (combo: any) => void }) {
   const { t } = useTranslation();
 
   // Contributor states
@@ -130,7 +131,8 @@ export function CoinTab({ data, loading, error, isDeveloper }: { data: CoinData[
           </div>
         )}
       </div>,
-      d.runs
+      d.runs,
+      <button onClick={(e) => { e.stopPropagation(); onOpenComboCard && onOpenComboCard({ surfer: d.surfer, board: d.board, crew: [d.crew1 || '', d.crew2 || '', d.crew3 || ''] }); }} className="p-1.5 rounded-lg bg-[var(--theme-accent)]/10 hover:bg-[var(--theme-accent)]/20 text-[var(--theme-accent)] transition-colors flex items-center justify-center ml-auto" title="Open in Combo Card"><ImageIcon size={16} /></button>
     ];
   });
 

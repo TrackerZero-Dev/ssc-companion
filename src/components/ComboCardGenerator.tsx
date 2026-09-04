@@ -9,9 +9,10 @@ import { PREMIUM_THEMES, CardTheme } from '../lib/themes';
 import { ComboCard } from './combo/ComboCard';
 import { ComboControls } from './combo/ComboControls';
 import { ComboSelectors } from './combo/ComboSelectors';
+import { ComboToggles } from './combo/ComboToggles';
 import { ThemeModal } from './combo/ThemeModal';
 
-export function ComboCardGenerator({ scoreData, coinData }: { scoreData: ScoreData[], coinData: CoinData[] }) {
+export function ComboCardGenerator({ scoreData, coinData, initialCombo }: { scoreData: ScoreData[], coinData: CoinData[], initialCombo?: { surfer: string, board: string, crew: [string, string, string] } }) {
   const { addToast } = useToast();
 
   // Registry state
@@ -25,13 +26,10 @@ export function ComboCardGenerator({ scoreData, coinData }: { scoreData: ScoreDa
     fetchComboRegistry().then(reg => {
       setRegistry(reg);
       setIsRegistryLoaded(true);
-      if (reg.surfers.length > 0 && selectedSurferName === 'Jake') setSelectedSurferName(reg.surfers[0].name);
-      if (reg.boards.length > 0 && selectedBoardName === 'Trasher') setSelectedBoardName(reg.boards[0].name);
     });
   }, []);
 
   // UI States
-  const [version, setVersion] = useState<'minimal' | 'detailed'>('minimal');
   const [fitToScreen, setFitToScreen] = useState(true);
   const [scale, setScale] = useState(1);
   const [cardHeight, setCardHeight] = useState(0);
@@ -53,30 +51,53 @@ export function ComboCardGenerator({ scoreData, coinData }: { scoreData: ScoreDa
   const cardRef = useRef<HTMLDivElement>(null);
 
   // Combo Selection
-  const [selectedSurferName, setSelectedSurferName] = useState<string>('Jake'); // Default placeholder
-  const [selectedBoardName, setSelectedBoardName] = useState<string>('Trasher'); // Default placeholder
-  const [selectedCrew, setSelectedCrew] = useState<[string, string, string]>(['', '', '']);
+  const [selectedSurferName, setSelectedSurferName] = useState<string>(initialCombo?.surfer || ''); // Default placeholder
+  const [selectedBoardName, setSelectedBoardName] = useState<string>(initialCombo?.board || ''); // Default placeholder
+  const [selectedCrew, setSelectedCrew] = useState<[string, string, string]>(initialCombo?.crew || ['', '', '']);
   const [crewImageSrcs, setCrewImageSrcs] = useState<[string, string, string]>(['', '', '']);
+
+  const [showCrew, setShowCrew] = useState(true);
+  const [showStats, setShowStats] = useState(true);
+  const [showPerks, setShowPerks] = useState(false);
+    const [isLoadingSurfer, setIsLoadingSurfer] = useState(false);
+  const [isLoadingBoard, setIsLoadingBoard] = useState(false);
+  const [isLoadingCrew, setIsLoadingCrew] = useState<[boolean, boolean, boolean]>([false, false, false]);
+
+  const prevCrewRef = useRef<[string, string, string]>(['', '', '']);
+  const currentSrcsRef = useRef<[string, string, string]>(['', '', '']);
   
   // These objects hold the fetched details (perks, image URLs)
-  const [surferDetails, setSurferDetails] = useState<EntityDetails>({ name: 'Jake', image: '', perks: [] });
-  const [boardDetails, setBoardDetails] = useState<EntityDetails>({ name: 'Trasher', image: '', perks: [] });
+  const [surferDetails, setSurferDetails] = useState<EntityDetails>({ name: '', image: '', perks: [] });
+  const [boardDetails, setBoardDetails] = useState<EntityDetails>({ name: '', image: '', perks: [] });
 
   // Base64 Images for export capability
   const [surferImageSrc, setSurferImageSrc] = useState<string>('');
   const [boardImageSrc, setBoardImageSrc] = useState<string>('');
 
-  // 1. Fetch Entity Details from Wiki when selection changes
+  // 1 & 2. Fetch Entity Details and Base64 Images from Wiki when selection changes
   useEffect(() => {
     let active = true;
     if (selectedSurferName && isRegistryLoaded) {
+      setIsLoadingSurfer(true);
       const surferReg = registry.surfers.find(s => s.name === selectedSurferName);
       if (surferReg) {
         const imageUrl = `https://subway-surfer-city.fandom.com/wiki/Special:FilePath/${encodeURIComponent(surferReg.image)}`;
         setSurferDetails(prev => ({ ...prev, name: surferReg.name, image: imageUrl }));
-        fetchEntityPerks(surferReg.name).then(perks => {
-          if (active) setSurferDetails({ name: surferReg.name, image: imageUrl, perks });
+        
+        Promise.all([
+          fetchEntityPerks(surferReg.name),
+          fetchBase64Image(imageUrl)
+        ]).then(([perks, base64Image]) => {
+          if (active) {
+            setSurferDetails({ name: surferReg.name, image: imageUrl, perks });
+            setSurferImageSrc(base64Image);
+            setIsLoadingSurfer(false);
+          }
+        }).catch(() => {
+          if (active) setIsLoadingSurfer(false);
         });
+      } else {
+        setIsLoadingSurfer(false);
       }
     }
     return () => { active = false; };
@@ -85,54 +106,80 @@ export function ComboCardGenerator({ scoreData, coinData }: { scoreData: ScoreDa
   useEffect(() => {
     let active = true;
     if (selectedBoardName && isRegistryLoaded) {
+      setIsLoadingBoard(true);
       const boardReg = registry.boards.find(b => b.name === selectedBoardName);
       if (boardReg) {
         const imageUrl = `https://subway-surfer-city.fandom.com/wiki/Special:FilePath/${encodeURIComponent(boardReg.image)}`;
         setBoardDetails(prev => ({ ...prev, name: boardReg.name, image: imageUrl }));
-        fetchEntityPerks(boardReg.name).then(perks => {
-          if (active) setBoardDetails({ name: boardReg.name, image: imageUrl, perks });
+        
+        Promise.all([
+          fetchEntityPerks(boardReg.name),
+          fetchBase64Image(imageUrl)
+        ]).then(([perks, base64Image]) => {
+          if (active) {
+            setBoardDetails({ name: boardReg.name, image: imageUrl, perks });
+            setBoardImageSrc(base64Image);
+            setIsLoadingBoard(false);
+          }
+        }).catch(() => {
+          if (active) setIsLoadingBoard(false);
         });
+      } else {
+        setIsLoadingBoard(false);
       }
     }
     return () => { active = false; };
   }, [selectedBoardName, isRegistryLoaded, registry]);
 
-  // 2. Fetch Base64 Images when details change
-  useEffect(() => {
-    let active = true;
-    if (surferDetails.image) {
-      fetchBase64Image(surferDetails.image).then(base64 => {
-        if (active) setSurferImageSrc(base64);
-      });
-    }
-    return () => { active = false; };
-  }, [surferDetails.image]);
-
-  useEffect(() => {
-    let active = true;
-    if (boardDetails.image) {
-      fetchBase64Image(boardDetails.image).then(base64 => {
-        if (active) setBoardImageSrc(base64);
-      });
-    }
-    return () => { active = false; };
-  }, [boardDetails.image]);
-
   useEffect(() => {
     let active = true;
     const fetchCrewImages = async () => {
-      const newSrcs: [string, string, string] = ['', '', ''];
+      if (!isRegistryLoaded) return;
+      const newLoadings = [false, false, false] as [boolean, boolean, boolean];
+      let needsFetch = false;
+      
       for (let i = 0; i < 3; i++) {
-        const crewName = selectedCrew[i];
-        if (crewName && isRegistryLoaded) {
-          const surferReg = registry.surfers.find(s => s.name === crewName);
-          if (surferReg && surferReg.portrait) {
-            const imageUrl = `https://subway-surfer-city.fandom.com/wiki/Special:FilePath/${encodeURIComponent(surferReg.portrait)}`;
-            newSrcs[i] = await fetchBase64Image(imageUrl);
-          }
+        if (selectedCrew[i] !== prevCrewRef.current[i]) {
+          if (selectedCrew[i]) newLoadings[i] = true;
+          needsFetch = true;
         }
       }
-      if (active) setCrewImageSrcs(newSrcs);
+      
+      if (!needsFetch) return;
+      
+      setIsLoadingCrew(prev => [
+        newLoadings[0] || (selectedCrew[0] === prevCrewRef.current[0] && prev[0]),
+        newLoadings[1] || (selectedCrew[1] === prevCrewRef.current[1] && prev[1]),
+        newLoadings[2] || (selectedCrew[2] === prevCrewRef.current[2] && prev[2])
+      ]);
+
+      const promises = [0, 1, 2].map(async (i) => {
+        if (selectedCrew[i] !== prevCrewRef.current[i]) {
+          const crewName = selectedCrew[i];
+          if (crewName && isRegistryLoaded) {
+            const reg = registry.surfers.find(s => s.name === crewName);
+            if (reg && reg.portrait) {
+              const url = `https://subway-surfer-city.fandom.com/wiki/Special:FilePath/${encodeURIComponent(reg.portrait)}`;
+              return fetchBase64Image(url);
+            }
+          }
+          return '';
+        }
+        return currentSrcsRef.current[i];
+      });
+      
+      const results = await Promise.all(promises);
+      
+      if (active) {
+        setCrewImageSrcs(results as [string, string, string]);
+        currentSrcsRef.current = results as [string, string, string];
+        prevCrewRef.current = [...selectedCrew] as [string, string, string];
+        setIsLoadingCrew(prev => [
+          newLoadings[0] ? false : prev[0],
+          newLoadings[1] ? false : prev[1],
+          newLoadings[2] ? false : prev[2]
+        ]);
+      }
     };
     fetchCrewImages();
     return () => { active = false; };
@@ -166,7 +213,7 @@ export function ComboCardGenerator({ scoreData, coinData }: { scoreData: ScoreDa
     if (!containerRef.current) return;
     const observer = new ResizeObserver((entries) => {
       const { width } = entries[0].contentRect;
-      const targetWidth = version === 'detailed' ? 800 : 450;
+      const targetWidth = showPerks ? 800 : 450;
       if (fitToScreen) {
         setScale(Math.min(1, width / (targetWidth + 32))); 
       } else {
@@ -175,7 +222,7 @@ export function ComboCardGenerator({ scoreData, coinData }: { scoreData: ScoreDa
     });
     observer.observe(containerRef.current);
     return () => observer.disconnect();
-  }, [version, fitToScreen]);
+  }, [showPerks, fitToScreen]);
 
   useEffect(() => {
     if (!cardRef.current) return;
@@ -184,7 +231,27 @@ export function ComboCardGenerator({ scoreData, coinData }: { scoreData: ScoreDa
     });
     observer.observe(cardRef.current);
     return () => observer.disconnect();
-  }, [version, surferDetails, boardDetails]);
+  }, [showPerks, surferDetails, boardDetails]);
+  
+  const previewContainerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!previewContainerRef.current) return;
+    if (!fitToScreen) {
+      setScale(1);
+      return;
+    }
+    const observer = new ResizeObserver((entries) => {
+      const containerWidth = entries[0].contentRect.width;
+      const targetWidth = showPerks ? 800 : 450;
+      if (containerWidth < targetWidth + 32) {
+        setScale(Math.min(1, containerWidth / (targetWidth + 32)));
+      } else {
+        setScale(1);
+      }
+    });
+    observer.observe(previewContainerRef.current);
+    return () => observer.disconnect();
+  }, [showPerks, fitToScreen]);
 
   // Export Logic
   const exportImage = async () => {
@@ -223,46 +290,58 @@ export function ComboCardGenerator({ scoreData, coinData }: { scoreData: ScoreDa
   };
 
   return (
-    <div ref={containerRef} className="flex flex-col gap-6 w-full animate-in fade-in duration-500">
+    <div ref={containerRef} className="grid grid-cols-1 lg:grid-cols-3 gap-8 w-full items-start animate-in fade-in duration-500">
       
-      <ComboSelectors 
-        surfers={availableSurfers}
-        boards={availableBoards}
-        selectedSurfer={selectedSurferName}
-        selectedBoard={selectedBoardName}
-        selectedCrew={selectedCrew}
-        onSurferChange={setSelectedSurferName}
-        onBoardChange={setSelectedBoardName}
-        onCrewChange={(index, val) => {
-          const newCrew = [...selectedCrew] as [string, string, string];
-          newCrew[index] = val;
-          setSelectedCrew(newCrew);
-        }}
-      />
-
-      <ComboControls 
-        version={version}
-        setVersion={setVersion}
-        fitToScreen={fitToScreen}
-        setFitToScreen={setFitToScreen}
-        currentTheme={currentTheme}
-        openThemeModal={() => setIsThemeModalOpen(true)}
-        exportImage={exportImage}
-        isExporting={isExporting}
-      />
-
-      <div className="w-full pb-8 overflow-x-auto">
-        <div 
-          className="transition-all duration-300 mx-auto"
-          style={{ 
-            height: cardHeight ? cardHeight * scale : 'auto',
-            width: (version === 'detailed' ? 800 : 450) * scale
+      {/* Left Column: Controls & Selectors */}
+      <div className="flex flex-col gap-6 w-full lg:col-span-1 lg:sticky lg:top-8">
+        <ComboSelectors 
+          surfers={availableSurfers}
+          boards={availableBoards}
+          selectedSurfer={selectedSurferName}
+          selectedBoard={selectedBoardName}
+          selectedCrew={selectedCrew}
+          showCrew={showCrew}
+          onSurferChange={setSelectedSurferName}
+          onBoardChange={setSelectedBoardName}
+          onCrewChange={(index, val) => {
+            const newCrew = [...selectedCrew] as [string, string, string];
+            newCrew[index] = val;
+            setSelectedCrew(newCrew);
           }}
-        >
+        />
+
+        <ComboToggles 
+          showCrew={showCrew}
+          setShowCrew={setShowCrew}
+          showStats={showStats}
+          setShowStats={setShowStats}
+          showPerks={showPerks}
+          setShowPerks={setShowPerks}
+        />
+
+        <ComboControls 
+          fitToScreen={fitToScreen}
+          setFitToScreen={setFitToScreen}
+          currentTheme={currentTheme}
+          openThemeModal={() => setIsThemeModalOpen(true)}
+          exportImage={exportImage}
+          isExporting={isExporting}
+        />
+      </div>
+
+      {/* Right Column: Card Preview */}
+      <div ref={previewContainerRef} className="w-full lg:col-span-2 overflow-x-auto pb-8">
+        <div className="w-max min-w-full flex justify-center lg:justify-start">
+          <div 
+            className="transition-all duration-300"
+            style={{ 
+              height: cardHeight ? cardHeight * scale : 'auto',
+              width: (showPerks ? 800 : 450) * scale
+            }}
+          >
           <ComboCard 
             cardRef={cardRef}
             scale={scale}
-            version={version}
             theme={currentTheme}
             surfer={surferDetails}
             board={boardDetails}
@@ -272,7 +351,14 @@ export function ComboCardGenerator({ scoreData, coinData }: { scoreData: ScoreDa
             boardImageSrc={boardImageSrc}
             activeComboScore={activeComboScore}
             activeComboCoin={activeComboCoin}
+            showCrew={showCrew}
+            showStats={showStats}
+            showPerks={showPerks}
+            isLoadingSurfer={isLoadingSurfer}
+            isLoadingBoard={isLoadingBoard}
+            isLoadingCrew={isLoadingCrew}
           />
+          </div>
         </div>
       </div>
 

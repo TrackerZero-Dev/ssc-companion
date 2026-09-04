@@ -6,8 +6,9 @@ import { ScoreData } from '../utils/fandomApi';
 import { Calculator, Target, Clock, Copy, Code, ListPlus, Wand2, Plus, ArrowRight, Settings2, ExternalLink, Zap, Trash2, Sparkles, Layers, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { useToast } from '../contexts/ToastContext';
 import { ExtraPresetsModal, ExtraPreset } from './ExtraPresetsModal';
+import { Image as ImageIcon } from 'lucide-react';
 
-export function ScoreTab({ data, loading, error, isDeveloper }: { data: ScoreData[], loading: boolean, error: string | null, isDeveloper: boolean }) {
+export function ScoreTab({ data, loading, error, isDeveloper, onOpenComboCard }: { data: ScoreData[], loading: boolean, error: string | null, isDeveloper: boolean, onOpenComboCard?: (combo: any) => void }) {
   const { t } = useTranslation();
 
   const [importStr, setImportStr] = useState('');
@@ -311,7 +312,8 @@ export function ScoreTab({ data, loading, error, isDeveloper }: { data: ScoreDat
           </div>
         )}
       </div>,
-      d.runs
+      d.runs,
+      <button onClick={(e) => { e.stopPropagation(); onOpenComboCard && onOpenComboCard({ surfer: d.surfer, board: d.board, crew: [d.crew1 || '', d.crew2 || '', d.crew3 || ''] }); }} className="p-1.5 rounded-lg bg-[var(--theme-accent)]/10 hover:bg-[var(--theme-accent)]/20 text-[var(--theme-accent)] transition-colors flex items-center justify-center ml-auto" title="Open in Combo Card"><ImageIcon size={16} /></button>
     ];
   });
 

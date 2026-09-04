@@ -6,6 +6,7 @@ export interface ComboSelectorsProps {
   selectedSurfer: string;
   selectedBoard: string;
   selectedCrew: [string, string, string];
+  showCrew: boolean;
   onSurferChange: (val: string) => void;
   onBoardChange: (val: string) => void;
   onCrewChange: (index: number, val: string) => void;
@@ -17,6 +18,7 @@ export function ComboSelectors({
   selectedSurfer,
   selectedBoard,
   selectedCrew,
+  showCrew,
   onSurferChange,
   onBoardChange,
   onCrewChange
@@ -24,7 +26,9 @@ export function ComboSelectors({
   return (
     <div className="flex flex-col gap-3 p-4 bg-[var(--theme-card)] border border-[var(--theme-border)] rounded-2xl w-full text-sm">
       <h3 className="font-bold text-base">Build Your Combo</h3>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <div className="flex flex-col gap-3">
+        {/* Top Row: Surfer & Board */}
+        <div className="grid grid-cols-2 gap-3">
         
         {/* Surfer Selector */}
         <div className="flex flex-col gap-1.5">
@@ -55,9 +59,12 @@ export function ComboSelectors({
             ))}
           </select>
         </div>
+        </div>
         
         {/* Crew Selectors */}
-        {[0, 1, 2].map(index => (
+        {showCrew && (
+          <div className="grid grid-cols-3 gap-3">
+            {[0, 1, 2].map(index => (
           <div key={`crew-${index}`} className="flex flex-col gap-1.5">
             <label className="text-xs font-semibold opacity-80 uppercase tracking-wider">Crew {index + 1}</label>
             <select 
@@ -72,7 +79,8 @@ export function ComboSelectors({
             </select>
           </div>
         ))}
-
+          </div>
+        )}
       </div>
     </div>
   );

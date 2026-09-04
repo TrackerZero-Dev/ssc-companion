@@ -4,8 +4,6 @@ import { Button } from '../ui';
 import { CardTheme } from '../../lib/themes';
 
 export interface ComboControlsProps {
-  version: 'minimal' | 'detailed';
-  setVersion: (v: 'minimal' | 'detailed') => void;
   fitToScreen: boolean;
   setFitToScreen: (v: boolean) => void;
   currentTheme: CardTheme;
@@ -15,8 +13,6 @@ export interface ComboControlsProps {
 }
 
 export function ComboControls({
-  version,
-  setVersion,
   fitToScreen,
   setFitToScreen,
   currentTheme,
@@ -27,20 +23,7 @@ export function ComboControls({
   return (
     <div className="flex flex-col lg:flex-row gap-4 items-start lg:items-center justify-between p-4 bg-[var(--theme-card)] border border-[var(--theme-border)] rounded-2xl w-full">
       <div className="flex items-center gap-4 flex-wrap">
-        <div className="flex bg-[var(--theme-bg)] p-1 rounded-xl">
-          <button
-            onClick={() => setVersion('minimal')}
-            className={`px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 ${version === 'minimal' ? 'bg-[var(--theme-card)] shadow text-[var(--theme-fg)]' : 'text-[var(--theme-muted)] hover:text-[var(--theme-fg)]'}`}
-          >
-            <LayoutTemplate size={16} /> Minimal
-          </button>
-          <button
-            onClick={() => setVersion('detailed')}
-            className={`px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 ${version === 'detailed' ? 'bg-[var(--theme-card)] shadow text-[var(--theme-fg)]' : 'text-[var(--theme-muted)] hover:text-[var(--theme-fg)]'}`}
-          >
-            <LayoutTemplate size={16} /> Detailed
-          </button>
-        </div>
+
 
         <Button
           variant={fitToScreen ? "primary" : "outline"}
