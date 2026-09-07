@@ -13,7 +13,7 @@ import { CreditsPage } from './CreditsPage';
 import { AboutUsPage } from './AboutUsPage';
 import { ComboCardGenerator } from './ComboCardGenerator';
 import { SettingsPage } from './SettingsPage';
-import { Moon, Sun, Info, ChevronUp, ArrowLeft, LayoutDashboard, Calculator, TrendingUp, Image as ImageIcon, Settings } from 'lucide-react';
+import { Moon, Sun, Info, ChevronUp, Home, LayoutDashboard, Calculator, TrendingUp, Image as ImageIcon, Settings } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useToast } from '../contexts/ToastContext';
 
@@ -155,7 +155,7 @@ export function MainLayout() {
                 className="p-2 -ml-2 rounded-xl hover:bg-[var(--theme-bg)] transition-colors border border-transparent hover:border-[var(--theme-border)]/50 text-[var(--theme-muted)] hover:text-[var(--theme-fg)]"
                 title="Back to Hub"
               >
-                <ArrowLeft size={20} />
+                <Home size={20} />
               </button>
             )}
             <div className="flex items-center">
@@ -233,13 +233,21 @@ export function MainLayout() {
             <div className={`grid grid-cols-1 sm:grid-cols-2 ${isDeveloper ? 'lg:grid-cols-3 max-w-4xl' : 'max-w-3xl'} gap-4 mx-auto w-full`}>
             <button
               onClick={() => navigate('/farming')}
-              className="text-left p-5 rounded-2xl bg-[var(--theme-card)] border border-[var(--theme-border)] hover:border-[var(--theme-accent)] hover:shadow-md transition-all group relative flex flex-col sm:flex-row items-start gap-4"
+              className="text-left p-5 rounded-2xl bg-[var(--theme-card)] border border-[var(--theme-border)] hover:border-[var(--theme-accent)] hover:shadow-md transition-all group relative flex flex-col sm:flex-row items-start gap-3 sm:gap-4"
             >
-              <div className="w-12 h-12 shrink-0 rounded-xl bg-[var(--theme-accent)]/10 flex items-center justify-center text-[var(--theme-accent)]">
+              <div className="flex items-center gap-3 sm:hidden">
+                <div className="w-10 h-10 shrink-0 rounded-xl bg-[var(--theme-accent)]/10 flex items-center justify-center text-[var(--theme-accent)]">
+                  <Calculator size={22} />
+                </div>
+                <h2 className="text-lg font-bold font-display">Farming Calculators</h2>
+              </div>
+
+              <div className="hidden sm:flex w-12 h-12 shrink-0 rounded-xl bg-[var(--theme-accent)]/10 items-center justify-center text-[var(--theme-accent)]">
                 <Calculator size={24} />
               </div>
-              <div>
-                <h2 className="text-lg font-bold mb-1 font-display">Farming Calculators</h2>
+
+              <div className="w-full">
+                <h2 className="hidden sm:block text-lg font-bold mb-1 font-display">Farming Calculators</h2>
                 <p className="text-sm text-[var(--theme-muted)] leading-snug">
                   Calculate exact Coin and Score RPPM, view crowdsourced data, and contribute.
                 </p>
@@ -248,13 +256,21 @@ export function MainLayout() {
 
             <button
               onClick={() => navigate('/upgrade')}
-              className="text-left p-5 rounded-2xl bg-[var(--theme-card)] border border-[var(--theme-border)] hover:border-[var(--theme-accent)] hover:shadow-md transition-all group relative flex flex-col sm:flex-row items-start gap-4"
+              className="text-left p-5 rounded-2xl bg-[var(--theme-card)] border border-[var(--theme-border)] hover:border-[var(--theme-accent)] hover:shadow-md transition-all group relative flex flex-col sm:flex-row items-start gap-3 sm:gap-4"
             >
-              <div className="w-12 h-12 shrink-0 rounded-xl bg-[var(--theme-accent)]/10 flex items-center justify-center text-[var(--theme-accent)]">
+              <div className="flex items-center gap-3 sm:hidden">
+                <div className="w-10 h-10 shrink-0 rounded-xl bg-[var(--theme-accent)]/10 flex items-center justify-center text-[var(--theme-accent)]">
+                  <TrendingUp size={22} />
+                </div>
+                <h2 className="text-lg font-bold font-display">Upgrade Costs</h2>
+              </div>
+
+              <div className="hidden sm:flex w-12 h-12 shrink-0 rounded-xl bg-[var(--theme-accent)]/10 items-center justify-center text-[var(--theme-accent)]">
                 <TrendingUp size={24} />
               </div>
-              <div>
-                <h2 className="text-lg font-bold mb-1 font-display">Upgrade Costs</h2>
+
+              <div className="w-full">
+                <h2 className="hidden sm:block text-lg font-bold mb-1 font-display">Upgrade Costs</h2>
                 <p className="text-sm text-[var(--theme-muted)] leading-snug">
                   Plan upgrades. Calculate exact tokens and coins required for target levels.
                 </p>
@@ -264,13 +280,21 @@ export function MainLayout() {
             {isDeveloper && (
               <button
                 onClick={() => navigate('/combo-cards')}
-                className="text-left p-5 rounded-2xl bg-[var(--theme-card)] border border-[var(--theme-border)] hover:border-[var(--theme-accent)] hover:shadow-md transition-all group relative flex flex-col sm:flex-row items-start gap-4 sm:col-span-2 lg:col-span-1"
+                className="text-left p-5 rounded-2xl bg-[var(--theme-card)] border border-[var(--theme-border)] hover:border-[var(--theme-accent)] hover:shadow-md transition-all group relative flex flex-col sm:flex-row items-start gap-3 sm:gap-4 sm:col-span-2 lg:col-span-1"
               >
-                <div className="w-12 h-12 shrink-0 rounded-xl bg-[var(--theme-accent)]/10 flex items-center justify-center text-[var(--theme-accent)]">
+                <div className="flex items-center gap-3 sm:hidden">
+                  <div className="w-10 h-10 shrink-0 rounded-xl bg-[var(--theme-accent)]/10 flex items-center justify-center text-[var(--theme-accent)]">
+                    <ImageIcon size={22} />
+                  </div>
+                  <h2 className="text-lg font-bold font-display">Combo Cards (WIP)</h2>
+                </div>
+
+                <div className="hidden sm:flex w-12 h-12 shrink-0 rounded-xl bg-[var(--theme-accent)]/10 items-center justify-center text-[var(--theme-accent)]">
                   <ImageIcon size={24} />
                 </div>
-                <div>
-                  <h2 className="text-lg font-bold mb-1 font-display">Combo Cards (WIP)</h2>
+
+                <div className="w-full">
+                  <h2 className="hidden sm:block text-lg font-bold mb-1 font-display">Combo Cards (WIP)</h2>
                   <p className="text-sm text-[var(--theme-muted)] leading-snug">
                     Generate shareable info cards for Surfer & Board combos.
                   </p>

@@ -1,5 +1,27 @@
 import { getIDBCache, setIDBCache, TTL_48H } from './cacheUtils';
 
+export async function resolveWikiImageUrl(url: string): Promise<string> {
+  if (!url) return '';
+  const match = url.match(/Special:FilePath\/([^?]+)/);
+  if (match) {
+    try {
+      const filename = match[1];
+      const apiRes = await fetch(`https://subway-surfer-city.fandom.com/api.php?action=query&titles=File:${filename}&prop=imageinfo&iiprop=url&format=json&origin=*`);
+      const data = await apiRes.json();
+      const pages = data.query?.pages;
+      if (pages) {
+        const firstPage = Object.values(pages)[0] as any;
+        if (firstPage?.imageinfo?.[0]?.url) {
+          return firstPage.imageinfo[0].url;
+        }
+      }
+    } catch (e) {
+      console.warn("Failed to resolve wiki image url:", e);
+    }
+  }
+  return url;
+}
+
 export async function fetchBase64Image(url: string): Promise<string> {
   if (!url) return '';
   
@@ -13,22 +35,7 @@ export async function fetchBase64Image(url: string): Promise<string> {
   }
 
   try {
-    let finalUrl = url;
-    // Fandom Wiki Special:FilePath resolving
-    const match = url.match(/Special:FilePath\/([^?]+)/);
-    if (match) {
-      const filename = match[1];
-      const apiRes = await fetch(`https://subway-surfer-city.fandom.com/api.php?action=query&titles=File:${filename}&prop=imageinfo&iiprop=url&format=json&origin=*`);
-      const data = await apiRes.json();
-      const pages = data.query?.pages;
-      if (pages) {
-        const firstPage = Object.values(pages)[0] as any;
-        if (firstPage?.imageinfo?.[0]?.url) {
-          finalUrl = firstPage.imageinfo[0].url;
-        }
-      }
-    }
-    
+    const finalUrl = await resolveWikiImageUrl(url);
     const res = await fetch(finalUrl, { referrerPolicy: 'no-referrer' });
     const blob = await res.blob();
     
@@ -51,3 +58,4 @@ export async function fetchBase64Image(url: string): Promise<string> {
     return url; // fallback to original url if fetch fails
   }
 }
+

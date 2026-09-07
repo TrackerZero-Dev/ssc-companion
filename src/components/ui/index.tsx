@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowUpDown, Search, ChevronLeft, ChevronRight, ArrowUp, ArrowDown, Plus, Minus, ExternalLink } from 'lucide-react';
+import { ArrowUpDown, Search, ChevronLeft, ChevronRight, ArrowUp, ArrowDown, Plus, Minus } from 'lucide-react';
 import { motion } from 'motion/react';
 
 export function Card({ children, className = '', id }: { children: React.ReactNode, className?: string, id?: string, key?: React.Key | string | number }) {
@@ -228,8 +228,13 @@ export function Table({ headers, rows, onRowClick }: { headers: string[], rows: 
 
   const getCellString = (cell: any): string => {
     if (cell === null || cell === undefined) return '';
-    if (typeof cell === 'object' && cell !== null && 'sortValue' in cell && 'content' in cell) {
-      return getCellString(cell.content);
+    if (typeof cell === 'object' && cell !== null) {
+      if ('sortValue' in cell) {
+        return String(cell.sortValue ?? '');
+      }
+      if ('content' in cell) {
+        return getCellString((cell as any).content);
+      }
     }
     if (typeof cell === 'string' || typeof cell === 'number' || typeof cell === 'boolean') {
       return String(cell);
@@ -244,6 +249,14 @@ export function Table({ headers, rows, onRowClick }: { headers: string[], rows: 
       }
     }
     return '';
+  };
+
+  const getCellContent = (cell: any): React.ReactNode => {
+    if (cell === null || cell === undefined) return null;
+    if (typeof cell === 'object' && cell !== null && 'content' in cell) {
+      return (cell as any).content;
+    }
+    return cell;
   };
 
   const filteredRows = rows.filter(row => 
@@ -290,23 +303,143 @@ export function Table({ headers, rows, onRowClick }: { headers: string[], rows: 
 
   return (
     <div className="space-y-4">
-      <div className="relative max-w-sm">
-        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-          <Search size={16} className="text-[var(--theme-muted)]" />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="relative max-w-sm w-full">
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <Search size={16} className="text-[var(--theme-muted)]" />
+          </div>
+          <input 
+            type="text"
+            value={searchQuery}
+            onChange={handleSearch}
+            placeholder="Search combos, surfers, boards..."
+            className="w-full pl-10 pr-4 py-2 border border-[var(--theme-border)] rounded-xl bg-[var(--theme-bg)]/50 text-sm focus:outline-none focus:border-[var(--theme-accent)] focus:ring-1 focus:ring-[var(--theme-accent)] transition-all placeholder:text-[var(--theme-muted)]/50"
+          />
         </div>
-        <input 
-          type="text"
-          value={searchQuery}
-          onChange={handleSearch}
-          placeholder="Search..."
-          className="w-full pl-10 pr-4 py-2 border border-[var(--theme-border)] rounded-xl bg-[var(--theme-bg)]/50 text-sm focus:outline-none focus:border-[var(--theme-accent)] focus:ring-1 focus:ring-[var(--theme-accent)] transition-all placeholder:text-[var(--theme-muted)]/50"
-        />
+
+        {/* Mobile Quick Sort Strip */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs md:hidden">
+          <span className="text-[var(--theme-muted)] font-medium shrink-0">Sort:</span>
+          {headers.slice(0, 5).map((h, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => handleSort(i)}
+              className={`px-2.5 py-1 rounded-lg font-medium shrink-0 transition-all flex items-center gap-1 border ${
+                sortCol === i
+                  ? 'bg-[var(--theme-accent)] text-white border-[var(--theme-accent)] shadow-sm'
+                  : 'bg-[var(--theme-card)] border-[var(--theme-border)] text-[var(--theme-muted)] hover:text-[var(--theme-fg)]'
+              }`}
+            >
+              {h}
+              {sortCol === i && (
+                sortAsc ? <ArrowUp size={12} /> : <ArrowDown size={12} />
+              )}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="overflow-x-auto w-full rounded-xl border border-[var(--theme-border)] bg-[var(--theme-card)]">
+      {/* Mobile Card List View (md:hidden) */}
+      <div className="md:hidden space-y-3">
+        {paginatedRows.length > 0 ? (
+          paginatedRows.map((row, i) => {
+            const rank = (currentPage - 1) * itemsPerPage + i + 1;
+            const surferStr = getCellString(row[0]);
+            const boardStr = getCellString(row[1]);
+            const crewNode = getCellContent(row[2]);
+            const metricNode = getCellContent(row[3]);
+            const runsStr = getCellString(row[4]);
+            const comboActionNode = getCellContent(row[5]);
+
+            return (
+              <div
+                key={i}
+                onClick={() => onRowClick && onRowClick(row)}
+                className={`p-4 rounded-xl border border-[var(--theme-border)] hover:border-[var(--theme-accent)]/40 transition-all bg-[var(--theme-card)] relative ${
+                  onRowClick ? 'cursor-pointer active:scale-[0.99]' : ''
+                }`}
+              >
+                {/* Top bar: Rank Badge + Surfer & Board names + Action button */}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 flex-wrap min-w-0">
+                    <span className="px-2 py-0.5 rounded-md text-xs font-bold shrink-0 bg-[var(--theme-bg)] border border-[var(--theme-border)] text-[var(--theme-muted)]">
+                      #{rank}
+                    </span>
+
+                    <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+                      <a
+                        href={`https://subway-surfer-city.fandom.com/wiki/${encodeURIComponent(surferStr.trim().replace(/\s+/g, '_'))}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="font-bold text-sm text-[var(--theme-fg)] hover:text-[var(--theme-accent)] transition-colors"
+                      >
+                        {surferStr}
+                      </a>
+                      <span className="text-[var(--theme-muted)] text-xs font-medium">+</span>
+                      <a
+                        href={`https://subway-surfer-city.fandom.com/wiki/${encodeURIComponent(boardStr.trim().replace(/\s+/g, '_'))}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="font-semibold text-xs text-[var(--theme-accent)] hover:underline"
+                      >
+                        {boardStr}
+                      </a>
+                    </div>
+                  </div>
+
+                  {/* Combo card action button */}
+                  {comboActionNode && (
+                    <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
+                      {comboActionNode}
+                    </div>
+                  )}
+                </div>
+
+                {/* Middle: Crew chips if present */}
+                {crewNode && (
+                  <div className="mt-2.5 pt-2 border-t border-[var(--theme-border)]/40 flex items-center gap-2 flex-wrap text-xs">
+                    <span className="text-[var(--theme-muted)] font-medium shrink-0">{headers[2] || 'Crew'}:</span>
+                    <div className="flex items-center gap-1 flex-wrap">
+                      {crewNode}
+                    </div>
+                  </div>
+                )}
+
+                {/* Bottom Stat Bar: High-contrast metric pill and Runs count */}
+                <div className="mt-2.5 pt-2 border-t border-[var(--theme-border)]/40 flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[var(--theme-muted)]">{headers[3] || 'Rate'}:</span>
+                    <div className="px-2.5 py-1 rounded-lg bg-[var(--theme-accent)]/10 border border-[var(--theme-accent)]/30 text-[var(--theme-accent)] font-mono font-bold text-sm">
+                      {metricNode}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1 text-[var(--theme-muted)] text-xs font-medium">
+                    <span className="font-mono font-semibold text-[var(--theme-fg)]">{runsStr}</span>
+                    <span>{headers[4]?.toLowerCase() || 'runs'}</span>
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        ) : (
+          <div className="p-8 text-center text-sm text-[var(--theme-muted)] bg-[var(--theme-card)] rounded-xl border border-[var(--theme-border)]">
+            No results found
+          </div>
+        )}
+      </div>
+
+      {/* Desktop Table View (hidden md:block) */}
+      <div className="hidden md:block overflow-x-auto w-full rounded-xl border border-[var(--theme-border)] bg-[var(--theme-card)]">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr>
+              <th className="w-12 px-3 py-3 border-b border-[var(--theme-border)] bg-[var(--theme-bg)]/50 text-xs font-semibold text-[var(--theme-muted)] text-center">
+                #
+              </th>
               {headers.map((h, i) => (
                 <th 
                   key={i} 
@@ -329,42 +462,50 @@ export function Table({ headers, rows, onRowClick }: { headers: string[], rows: 
           </thead>
           <tbody className="divide-y divide-[var(--theme-border)]">
             {paginatedRows.length > 0 ? (
-              paginatedRows.map((row, i) => (
-                <tr 
-                  key={i} 
-                  className={`hover:bg-[var(--theme-bg)]/50 transition-colors group ${onRowClick ? 'cursor-pointer' : ''}`}
-                  onClick={() => onRowClick && onRowClick(row)}
-                >
-                  {row.map((cell, j) => (
-                    <td key={j} className="px-4 py-3 text-sm font-medium">
-                      {React.isValidElement(cell) ? (
-                        cell
-                      ) : typeof cell === 'object' && cell !== null && 'content' in cell ? (
-                        (cell as any).content
-                      ) : typeof cell === 'number' ? (
-                        <span className="font-mono">
-                          {cell.toLocaleString('en-US')}
-                        </span>
-                      ) : (j === 0 || j === 1) && typeof cell === 'string' && cell.trim() ? (
-                        <a
-                          href={`https://subway-surfer-city.fandom.com/wiki/${encodeURIComponent(String(cell).trim().replace(/\s+/g, '_'))}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                          className="hover:underline text-[var(--theme-fg)] hover:text-[var(--theme-accent)]"
-                        >
-                          {cell}
-                        </a>
-                      ) : (
-                        String(cell)
-                      )}
+              paginatedRows.map((row, i) => {
+                const rank = (currentPage - 1) * itemsPerPage + i + 1;
+                return (
+                  <tr 
+                    key={i} 
+                    className={`hover:bg-[var(--theme-bg)]/50 transition-colors group ${onRowClick ? 'cursor-pointer' : ''}`}
+                    onClick={() => onRowClick && onRowClick(row)}
+                  >
+                    <td className="px-3 py-3 text-center">
+                      <span className="text-[11px] font-bold text-[var(--theme-muted)]">
+                        #{rank}
+                      </span>
                     </td>
-                  ))}
-                </tr>
-              ))
+                    {row.map((cell, j) => (
+                      <td key={j} className="px-4 py-3 text-sm font-medium">
+                        {React.isValidElement(cell) ? (
+                          cell
+                        ) : typeof cell === 'object' && cell !== null && 'content' in cell ? (
+                          (cell as any).content
+                        ) : typeof cell === 'number' ? (
+                          <span className="font-mono">
+                            {cell.toLocaleString('en-US')}
+                          </span>
+                        ) : (j === 0 || j === 1) && typeof cell === 'string' && cell.trim() ? (
+                          <a
+                            href={`https://subway-surfer-city.fandom.com/wiki/${encodeURIComponent(String(cell).trim().replace(/\s+/g, '_'))}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="hover:underline text-[var(--theme-fg)] hover:text-[var(--theme-accent)]"
+                          >
+                            {cell}
+                          </a>
+                        ) : (
+                          String(cell)
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })
             ) : (
               <tr>
-                <td colSpan={headers.length} className="px-4 py-8 text-center text-[var(--theme-muted)] text-sm">
+                <td colSpan={headers.length + 1} className="px-4 py-8 text-center text-[var(--theme-muted)] text-sm">
                   No results found
                 </td>
               </tr>
@@ -373,7 +514,7 @@ export function Table({ headers, rows, onRowClick }: { headers: string[], rows: 
         </table>
       </div>
       
-      <div className="flex items-center justify-between px-2">
+      <div className="flex items-center justify-between px-2 pt-1">
         <span className="text-sm text-[var(--theme-muted)]">
           Showing {Math.min((currentPage - 1) * itemsPerPage + 1, sortedRows.length)} to {Math.min(currentPage * itemsPerPage, sortedRows.length)} of {sortedRows.length} entries
         </span>

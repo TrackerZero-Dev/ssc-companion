@@ -5,6 +5,7 @@ import { fetchComboRegistry, fetchEntityPerks, RegistryEntity, ComboRegistry, En
 import { fetchBase64Image } from '../utils/imageUtils';
 import { useToast } from '../contexts/ToastContext';
 import { PREMIUM_THEMES, CardTheme } from '../lib/themes';
+import { extractColorSet, createComboThemePalette, ExtractedColorSet } from '../utils/themeExtractor';
 
 import { ComboCard } from './combo/ComboCard';
 import { ComboControls } from './combo/ComboControls';
@@ -49,7 +50,9 @@ export function ComboCardGenerator({ scoreData, coinData, initialCombo }: { scor
 
   // Theme States
   const [selectedThemeId, setSelectedThemeId] = useState<string>(() => {
-    return localStorage.getItem('farming_app_combo_themeId') || 'light';
+    const saved = localStorage.getItem('farming_app_combo_themeId');
+    if (saved === 'dynamic-surfer' || saved === 'dynamic-board') return 'dynamic-combo';
+    return saved || 'light';
   });
   useEffect(() => localStorage.setItem('farming_app_combo_themeId', selectedThemeId), [selectedThemeId]);
   const [isThemeModalOpen, setIsThemeModalOpen] = useState(false);
@@ -59,8 +62,8 @@ export function ComboCardGenerator({ scoreData, coinData, initialCombo }: { scor
   });
   useEffect(() => localStorage.setItem('farming_app_combo_customThemes', JSON.stringify(customThemes)), [customThemes]);
 
-  const allThemes = [...PREMIUM_THEMES, ...customThemes];
-  const currentTheme = allThemes.find(t => t.id === selectedThemeId) || PREMIUM_THEMES[0];
+  const [surferColors, setSurferColors] = useState<ExtractedColorSet | null>(null);
+  const [boardColors, setBoardColors] = useState<ExtractedColorSet | null>(null);
 
   // Refs
   const containerRef = useRef<HTMLDivElement>(null);
@@ -117,6 +120,65 @@ export function ComboCardGenerator({ scoreData, coinData, initialCombo }: { scor
   // Base64 Images for export capability
   const [surferImageSrc, setSurferImageSrc] = useState<string>('');
   const [boardImageSrc, setBoardImageSrc] = useState<string>('');
+
+  // Extract dynamic theme color sets for Surfer and Board
+  useEffect(() => {
+    const src = surferImageSrc || surferDetails.image;
+    if (!src) {
+      setSurferColors(null);
+      return;
+    }
+    let active = true;
+    extractColorSet(src).then(colors => {
+      if (active) setSurferColors(colors);
+    });
+    return () => { active = false; };
+  }, [surferImageSrc, surferDetails.image]);
+
+  useEffect(() => {
+    const src = boardImageSrc || boardDetails.image;
+    if (!src) {
+      setBoardColors(null);
+      return;
+    }
+    let active = true;
+    extractColorSet(src).then(colors => {
+      if (active) setBoardColors(colors);
+    });
+    return () => { active = false; };
+  }, [boardImageSrc, boardDetails.image]);
+
+  const dynamicThemeName = useMemo(() => {
+    const sName = surferDetails.name?.trim().split(' ')[0];
+    const bName = boardDetails.name?.trim().split(' ')[0];
+    if (sName && bName) {
+      return `Dynamic (${sName} + ${bName})`;
+    } else if (sName) {
+      return `Dynamic (${sName})`;
+    } else if (bName) {
+      return `Dynamic (${bName})`;
+    }
+    return 'Dynamic (Combo)';
+  }, [surferDetails.name, boardDetails.name]);
+
+  const allThemes = useMemo(() => {
+    const comboPalette = createComboThemePalette(surferColors, boardColors);
+    return [
+      ...PREMIUM_THEMES.map(theme => {
+        if (theme.id === 'dynamic-combo') {
+          return {
+            ...theme,
+            ...comboPalette,
+            name: dynamicThemeName,
+          };
+        }
+        return theme;
+      }),
+      ...customThemes,
+    ];
+  }, [surferColors, boardColors, dynamicThemeName, customThemes]);
+
+  const currentTheme = allThemes.find(t => t.id === selectedThemeId) || PREMIUM_THEMES[0];
 
   // 1 & 2. Fetch Entity Details and Base64 Images from Wiki when selection changes
   useEffect(() => {
@@ -229,28 +291,62 @@ export function ComboCardGenerator({ scoreData, coinData, initialCombo }: { scor
     return () => { active = false; };
   }, [selectedCrew, isRegistryLoaded, registry]);
 
-  // 3. Find stats dynamically from our local data
+  // 3. Find stats dynamically from our local data with exact combo matching (including crew members)
   const activeComboScore = useMemo(() => {
+    if (!selectedSurferName || !selectedBoardName) return { avg_rppm: 0, runs: 0 };
+
+    const normSelCrew = (showCrew ? selectedCrew : [])
+      .map(c => c?.trim().toLowerCase())
+      .filter((c): c is string => Boolean(c))
+      .sort();
+
     const match = scoreData.find(s => {
-      if (s.surfer !== selectedSurferName || s.board !== selectedBoardName) return false;
-      const dataCrew = [s.crew1, s.crew2, s.crew3].filter(Boolean);
-      const selCrew = selectedCrew.filter(Boolean);
-      if (dataCrew.length !== selCrew.length) return false;
-      return selCrew.every(c => dataCrew.includes(c));
-    }) || scoreData.find(s => s.surfer === selectedSurferName && s.board === selectedBoardName);
+      if (
+        s.surfer?.trim().toLowerCase() !== selectedSurferName.trim().toLowerCase() ||
+        s.board?.trim().toLowerCase() !== selectedBoardName.trim().toLowerCase()
+      ) {
+        return false;
+      }
+
+      const dataCrew = [s.crew1, s.crew2, s.crew3]
+        .map(c => c?.trim().toLowerCase())
+        .filter((c): c is string => Boolean(c))
+        .sort();
+
+      if (dataCrew.length !== normSelCrew.length) return false;
+      return dataCrew.every((c, idx) => c === normSelCrew[idx]);
+    });
+
     return match ? { avg_rppm: match.avg_rppm, runs: match.runs } : { avg_rppm: 0, runs: 0 };
-  }, [scoreData, selectedSurferName, selectedBoardName, selectedCrew]);
+  }, [scoreData, selectedSurferName, selectedBoardName, selectedCrew, showCrew]);
 
   const activeComboCoin = useMemo(() => {
+    if (!selectedSurferName || !selectedBoardName) return { avg_cpm: 0, runs: 0 };
+
+    const normSelCrew = (showCrew ? selectedCrew : [])
+      .map(c => c?.trim().toLowerCase())
+      .filter((c): c is string => Boolean(c))
+      .sort();
+
     const match = coinData.find(s => {
-      if (s.surfer !== selectedSurferName || s.board !== selectedBoardName) return false;
-      const dataCrew = [s.crew1, s.crew2, s.crew3].filter(Boolean);
-      const selCrew = selectedCrew.filter(Boolean);
-      if (dataCrew.length !== selCrew.length) return false;
-      return selCrew.every(c => dataCrew.includes(c));
-    }) || coinData.find(s => s.surfer === selectedSurferName && s.board === selectedBoardName);
+      if (
+        s.surfer?.trim().toLowerCase() !== selectedSurferName.trim().toLowerCase() ||
+        s.board?.trim().toLowerCase() !== selectedBoardName.trim().toLowerCase()
+      ) {
+        return false;
+      }
+
+      const dataCrew = [s.crew1, s.crew2, s.crew3]
+        .map(c => c?.trim().toLowerCase())
+        .filter((c): c is string => Boolean(c))
+        .sort();
+
+      if (dataCrew.length !== normSelCrew.length) return false;
+      return dataCrew.every((c, idx) => c === normSelCrew[idx]);
+    });
+
     return match ? { avg_cpm: match.avg_cpm, runs: match.runs } : { avg_cpm: 0, runs: 0 };
-  }, [coinData, selectedSurferName, selectedBoardName, selectedCrew]);
+  }, [coinData, selectedSurferName, selectedBoardName, selectedCrew, showCrew]);
 
   // Layout Observers
   useEffect(() => {
@@ -416,9 +512,8 @@ export function ComboCardGenerator({ scoreData, coinData, initialCombo }: { scor
         onSelectThemeId={setSelectedThemeId}
         customThemes={customThemes}
         setCustomThemes={setCustomThemes}
-        surferImage={surferDetails.image}
+        allThemes={allThemes}
         surferName={surferDetails.name}
-        boardImage={boardDetails.image}
         boardName={boardDetails.name}
       />
 

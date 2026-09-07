@@ -8,6 +8,8 @@ export interface CardTheme {
   fontFamily: string;
   fontUrl?: string;
   isCustom?: boolean;
+  isDynamic?: boolean;
+  dynamicSource?: 'surfer' | 'board';
 }
 
 export const PREMIUM_THEMES: CardTheme[] = [
@@ -28,6 +30,17 @@ export const PREMIUM_THEMES: CardTheme[] = [
     borderColor: 'rgba(255,255,255,0.1)',
     color: '#ffffff',
     fontFamily: 'inherit',
+  },
+  {
+    id: 'dynamic-combo',
+    name: 'Dynamic (Combo)',
+    background: 'linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%)',
+    cardBg: 'rgba(255,255,255,0.08)',
+    borderColor: 'rgba(255,255,255,0.2)',
+    color: '#ffffff',
+    fontFamily: "'Outfit', sans-serif",
+    fontUrl: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap",
+    isDynamic: true,
   },
   {
     id: 'forest-glass',
@@ -118,16 +131,6 @@ export const PREMIUM_THEMES: CardTheme[] = [
     color: '#d1eae1',
     fontFamily: "'Syne', sans-serif",
     fontUrl: "https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&display=swap",
-  },
-  {
-    id: 'midnight-purple',
-    name: 'Midnight Purple',
-    background: 'linear-gradient(135deg, #130325 0%, #2b0b4a 100%)',
-    cardBg: 'rgba(255,255,255,0.05)',
-    borderColor: 'rgba(255,255,255,0.1)',
-    color: '#f3e8ff',
-    fontFamily: "'Space Grotesk', sans-serif",
-    fontUrl: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap",
   },
   {
     id: 'cafe-mocha',

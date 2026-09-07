@@ -33,7 +33,7 @@ export function parsePerks(wikitext: string): Perk[] {
   const templates = doc.templates();
   
   // Filter for templates that are named 'perk' (wtf_wikipedia lowercases template names)
-  const perkTemplates = templates.filter(t => t.json().template === 'perk');
+  const perkTemplates = templates.filter(t => (t.json() as any)?.template === 'perk');
   
   for (const tmpl of perkTemplates) {
     const data = tmpl.json() as Record<string, string | number | undefined>;

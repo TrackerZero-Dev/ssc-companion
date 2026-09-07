@@ -66,6 +66,9 @@ export function ComboCard({
           minWidth: showPerks ? '800px' : '450px',
           minHeight: showPerks ? '600px' : '480px',
           fontFamily: theme.fontFamily,
+          ...(theme.fontFamily && theme.fontFamily !== 'inherit'
+            ? ({ ['--font-display' as any]: theme.fontFamily } as React.CSSProperties)
+            : {}),
         }}
       >
         {/* Card Header / Title */}

@@ -101,18 +101,24 @@ export function CoinTab({ data, loading, error, isDeveloper, onOpenComboCard }: 
     });
   };
 
-  const headers = [t('table.surfer'), t('table.board'), 'Crew', t('table.avg_cpm'), t('table.runs')];
+  const headers = [
+    t('table.surfer'), 
+    t('table.board'), 
+    t('table.crew', 'Crew'), 
+    t('table.avg_cpm'), 
+    t('table.runs'),
+    t('table.combo_card', 'Combo Card')
+  ];
   const rows = data.map(d => {
     const crewMembers = [d.crew1, d.crew2, d.crew3].filter(Boolean);
     const crewNode = crewMembers.length > 0 ? (
-      <div className="flex flex-wrap items-center gap-1">
+      <span>
         {crewMembers.map((crew, idx) => (
           <React.Fragment key={idx}>
-            <a href={`https://subway-surfer-city.fandom.com/wiki/${encodeURIComponent(String(crew).trim().replace(/\s+/g, '_'))}`} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--theme-accent)] hover:underline transition-colors cursor-pointer" onClick={(e) => e.stopPropagation()}>{crew}</a>
-            {idx < crewMembers.length - 1 && <span className="text-[var(--theme-fg)]">, </span>}
+            <a href={`https://subway-surfer-city.fandom.com/wiki/${encodeURIComponent(String(crew).trim().replace(/\s+/g, '_'))}`} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--theme-accent)] hover:underline transition-colors cursor-pointer" onClick={(e) => e.stopPropagation()}>{crew}</a>{idx < crewMembers.length - 1 && ', '}
           </React.Fragment>
         ))}
-      </div>
+      </span>
     ) : '-';
     
     return [
@@ -132,7 +138,23 @@ export function CoinTab({ data, loading, error, isDeveloper, onOpenComboCard }: 
         )}
       </div>,
       d.runs,
-      <button onClick={(e) => { e.stopPropagation(); onOpenComboCard && onOpenComboCard({ surfer: d.surfer, board: d.board, crew: [d.crew1 || '', d.crew2 || '', d.crew3 || ''] }); }} className="p-1.5 rounded-lg bg-[var(--theme-accent)]/10 hover:bg-[var(--theme-accent)]/20 text-[var(--theme-accent)] transition-colors flex items-center justify-center ml-auto" title="Open in Combo Card"><ImageIcon size={16} /></button>
+      {
+        sortValue: d.surfer,
+        content: (
+          <div className="flex items-center justify-center">
+            <button 
+              onClick={(e) => { 
+                e.stopPropagation(); 
+                onOpenComboCard && onOpenComboCard({ surfer: d.surfer, board: d.board, crew: [d.crew1 || '', d.crew2 || '', d.crew3 || ''] }); 
+              }} 
+              className="p-1.5 rounded-lg bg-[var(--theme-accent)]/10 hover:bg-[var(--theme-accent)]/20 text-[var(--theme-accent)] transition-colors flex items-center justify-center" 
+              title="Open in Combo Card"
+            >
+              <ImageIcon size={16} />
+            </button>
+          </div>
+        )
+      }
     ];
   });
 

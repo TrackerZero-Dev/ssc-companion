@@ -48,9 +48,11 @@ const resources = {
       
       "table.surfer": "Surfer",
       "table.board": "Board",
+      "table.crew": "Crew",
       "table.avg_cpm": "Avg CPM",
       "table.avg_rppm": "Avg RPPM",
       "table.runs": "Runs",
+      "table.combo_card": "Combo Card",
       "table.loading": "Loading data from Fandom...",
       "table.error": "Failed to load data.",
       
