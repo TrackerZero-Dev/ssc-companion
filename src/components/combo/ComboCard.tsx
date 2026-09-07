@@ -5,6 +5,7 @@ import { EntityDetails } from '../../utils/comboApi';
 
 export interface ComboCardProps {
   cardRef: React.RefObject<HTMLDivElement | null>;
+  autoAlign?: boolean;
   scale: number;
   theme: CardTheme;
   surfer: EntityDetails;
@@ -25,6 +26,7 @@ export interface ComboCardProps {
 
 export function ComboCard({
   cardRef,
+  autoAlign = true,
   scale,
   theme,
   surfer,
@@ -77,22 +79,22 @@ export function ComboCard({
           </div>
         </div>
 
-        <div className={`p-8 flex-1 grid gap-8 z-10 ${showPerks ? 'grid-cols-2' : 'grid-cols-1'}`}>
+        <div className={`p-8 flex-1 grid gap-8 z-10 ${showPerks ? 'grid-cols-2' : 'grid-cols-1'} ${autoAlign ? 'items-center' : 'items-stretch'}`}>
           
           {/* Left Column (Images & Stats) */}
-          <div className="flex flex-col gap-6">
+          <div className={`flex flex-col gap-6 ${autoAlign ? 'justify-center' : 'justify-start'}`}>
             <div 
               className="flex justify-center items-center p-6 rounded-3xl backdrop-blur-md border h-64 shrink-0"
               style={{ backgroundColor: theme.cardBg, borderColor: theme.borderColor }}
             >
-              <div className="w-40 h-48 flex items-center justify-center shrink-0">
+              <div className="h-48 aspect-[7/9] flex items-center justify-center shrink-0">
                 {isLoadingSurfer ? (
                   <div className="animate-pulse w-full h-full"><div className="w-full h-full rounded-xl" style={{ backgroundColor: theme.color, opacity: 0.1 }} /></div>
                 ) : surferImageSrc ? (
                   <img 
                     src={surferImageSrc} 
                     alt={surfer.name} 
-                    className="max-w-full max-h-full object-contain drop-shadow-xl z-20"
+                    className="w-full h-full object-contain p-0.5 drop-shadow-xl z-20"
                     referrerPolicy="no-referrer"
                     onError={(e) => console.error("Surfer image load error:", e)}
                   />
@@ -103,14 +105,14 @@ export function ComboCard({
                 )}
               </div>
               <div className="mx-2 text-3xl font-light opacity-50 shrink-0">+</div>
-              <div className="w-32 h-42 flex items-center justify-center shrink-0">
+              <div className="h-40 aspect-square flex items-center justify-center shrink-0">
                 {isLoadingBoard ? (
                   <div className="animate-pulse w-full h-full"><div className="w-full h-full rounded-xl" style={{ backgroundColor: theme.color, opacity: 0.1 }} /></div>
                 ) : boardImageSrc ? (
                   <img 
                     src={boardImageSrc} 
                     alt={board.name} 
-                    className="max-w-full max-h-full object-contain drop-shadow-xl z-20"
+                    className="w-full h-full object-contain p-0.5 drop-shadow-xl z-20"
                     referrerPolicy="no-referrer"
                     onError={(e) => console.error("Board image load error:", e)}
                   />
@@ -180,9 +182,9 @@ export function ComboCard({
 
           {/* Right Column (Perks) */}
           {showPerks && (
-            <div className="flex flex-col gap-4">
+            <div className={`flex flex-col gap-4 ${!autoAlign ? "h-full" : ""}`}>
               <div 
-                className="p-6 rounded-3xl backdrop-blur-md border flex flex-col gap-4 h-full"
+                className={`p-6 rounded-3xl backdrop-blur-md border flex flex-col gap-4 ${!autoAlign ? "grow" : ""}`}
                 style={{ backgroundColor: theme.cardBg, borderColor: theme.borderColor }}
               >
                 <h3 className="font-display font-bold text-xl flex items-center gap-2">
@@ -219,7 +221,7 @@ export function ComboCard({
               </div>
 
               <div 
-                className="p-6 rounded-3xl backdrop-blur-md border flex flex-col gap-4 h-full"
+                className={`p-6 rounded-3xl backdrop-blur-md border flex flex-col gap-4 ${!autoAlign ? "grow" : ""}`}
                 style={{ backgroundColor: theme.cardBg, borderColor: theme.borderColor }}
               >
                 <h3 className="font-display font-bold text-xl flex items-center gap-2">

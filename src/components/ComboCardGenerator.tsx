@@ -30,35 +30,79 @@ export function ComboCardGenerator({ scoreData, coinData, initialCombo }: { scor
   }, []);
 
   // UI States
-  const [fitToScreen, setFitToScreen] = useState(true);
+  const [autoAlign, setAutoAlign] = useState(() => {
+    const saved = localStorage.getItem('farming_app_combo_autoAlign');
+    if (saved !== null) return saved === 'true';
+    return true;
+  });
+  useEffect(() => localStorage.setItem('farming_app_combo_autoAlign', String(autoAlign)), [autoAlign]);
+
+  const [fitToScreen, setFitToScreen] = useState(() => {
+    const saved = localStorage.getItem('farming_app_combo_fitToScreen');
+    if (saved !== null) return saved === 'true';
+    return true;
+  });
+  useEffect(() => localStorage.setItem('farming_app_combo_fitToScreen', String(fitToScreen)), [fitToScreen]);
   const [scale, setScale] = useState(1);
   const [cardHeight, setCardHeight] = useState(0);
   const [isExporting, setIsExporting] = useState(false);
 
   // Theme States
-  const [selectedThemeId, setSelectedThemeId] = useState<string>('light');
-  const [isThemeModalOpen, setIsThemeModalOpen] = useState(false);
-  const [customTheme, setCustomTheme] = useState<CardTheme>({
-    id: 'custom', name: 'Custom Theme', background: '#ffffff', cardBg: 'rgba(0,0,0,0.05)', borderColor: 'rgba(0,0,0,0.1)', color: '#000000', fontFamily: 'inherit', isCustom: true
+  const [selectedThemeId, setSelectedThemeId] = useState<string>(() => {
+    return localStorage.getItem('farming_app_combo_themeId') || 'light';
   });
+  useEffect(() => localStorage.setItem('farming_app_combo_themeId', selectedThemeId), [selectedThemeId]);
+  const [isThemeModalOpen, setIsThemeModalOpen] = useState(false);
+  const [customThemes, setCustomThemes] = useState<CardTheme[]>(() => {
+    const saved = localStorage.getItem('farming_app_combo_customThemes');
+    return saved ? JSON.parse(saved) : [];
+  });
+  useEffect(() => localStorage.setItem('farming_app_combo_customThemes', JSON.stringify(customThemes)), [customThemes]);
 
-  const currentTheme = selectedThemeId === 'custom' 
-    ? customTheme 
-    : PREMIUM_THEMES.find(t => t.id === selectedThemeId) || PREMIUM_THEMES[0];
+  const allThemes = [...PREMIUM_THEMES, ...customThemes];
+  const currentTheme = allThemes.find(t => t.id === selectedThemeId) || PREMIUM_THEMES[0];
 
   // Refs
   const containerRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
 
   // Combo Selection
-  const [selectedSurferName, setSelectedSurferName] = useState<string>(initialCombo?.surfer || ''); // Default placeholder
-  const [selectedBoardName, setSelectedBoardName] = useState<string>(initialCombo?.board || ''); // Default placeholder
-  const [selectedCrew, setSelectedCrew] = useState<[string, string, string]>(initialCombo?.crew || ['', '', '']);
+  const [selectedSurferName, setSelectedSurferName] = useState<string>(() => {
+    if (initialCombo?.surfer) return initialCombo.surfer;
+    return localStorage.getItem('farming_app_combo_surfer') || '';
+  });
+  useEffect(() => localStorage.setItem('farming_app_combo_surfer', selectedSurferName), [selectedSurferName]);
+  const [selectedBoardName, setSelectedBoardName] = useState<string>(() => {
+    if (initialCombo?.board) return initialCombo.board;
+    return localStorage.getItem('farming_app_combo_board') || '';
+  });
+  useEffect(() => localStorage.setItem('farming_app_combo_board', selectedBoardName), [selectedBoardName]);
+  const [selectedCrew, setSelectedCrew] = useState<[string, string, string]>(() => {
+    if (initialCombo?.crew) return initialCombo.crew;
+    const saved = localStorage.getItem('farming_app_combo_crew');
+    return saved ? JSON.parse(saved) : ['', '', ''];
+  });
+  useEffect(() => localStorage.setItem('farming_app_combo_crew', JSON.stringify(selectedCrew)), [selectedCrew]);
   const [crewImageSrcs, setCrewImageSrcs] = useState<[string, string, string]>(['', '', '']);
 
-  const [showCrew, setShowCrew] = useState(true);
-  const [showStats, setShowStats] = useState(true);
-  const [showPerks, setShowPerks] = useState(false);
+  const [showCrew, setShowCrew] = useState(() => {
+    const saved = localStorage.getItem('farming_app_combo_showCrew');
+    if (saved !== null) return saved === 'true';
+    return true;
+  });
+  useEffect(() => localStorage.setItem('farming_app_combo_showCrew', String(showCrew)), [showCrew]);
+  const [showStats, setShowStats] = useState(() => {
+    const saved = localStorage.getItem('farming_app_combo_showStats');
+    if (saved !== null) return saved === 'true';
+    return true;
+  });
+  useEffect(() => localStorage.setItem('farming_app_combo_showStats', String(showStats)), [showStats]);
+  const [showPerks, setShowPerks] = useState(() => {
+    const saved = localStorage.getItem('farming_app_combo_showPerks');
+    if (saved !== null) return saved === 'true';
+    return true;
+  });
+  useEffect(() => localStorage.setItem('farming_app_combo_showPerks', String(showPerks)), [showPerks]);
     const [isLoadingSurfer, setIsLoadingSurfer] = useState(false);
   const [isLoadingBoard, setIsLoadingBoard] = useState(false);
   const [isLoadingCrew, setIsLoadingCrew] = useState<[boolean, boolean, boolean]>([false, false, false]);
@@ -322,6 +366,8 @@ export function ComboCardGenerator({ scoreData, coinData, initialCombo }: { scor
         <ComboControls 
           fitToScreen={fitToScreen}
           setFitToScreen={setFitToScreen}
+          autoAlign={autoAlign}
+          setAutoAlign={setAutoAlign}
           currentTheme={currentTheme}
           openThemeModal={() => setIsThemeModalOpen(true)}
           exportImage={exportImage}
@@ -331,7 +377,7 @@ export function ComboCardGenerator({ scoreData, coinData, initialCombo }: { scor
 
       {/* Right Column: Card Preview */}
       <div ref={previewContainerRef} className="w-full lg:col-span-2 overflow-x-auto pb-8">
-        <div className="w-max min-w-full flex justify-center lg:justify-start">
+        <div className={`w-max min-w-full flex ${autoAlign ? 'justify-center' : 'justify-start'} transition-all duration-300`}>
           <div 
             className="transition-all duration-300"
             style={{ 
@@ -341,6 +387,7 @@ export function ComboCardGenerator({ scoreData, coinData, initialCombo }: { scor
           >
           <ComboCard 
             cardRef={cardRef}
+            autoAlign={autoAlign}
             scale={scale}
             theme={currentTheme}
             surfer={surferDetails}
@@ -367,8 +414,12 @@ export function ComboCardGenerator({ scoreData, coinData, initialCombo }: { scor
         onClose={() => setIsThemeModalOpen(false)}
         selectedThemeId={selectedThemeId}
         onSelectThemeId={setSelectedThemeId}
-        customTheme={customTheme}
-        setCustomTheme={setCustomTheme}
+        customThemes={customThemes}
+        setCustomThemes={setCustomThemes}
+        surferImage={surferDetails.image}
+        surferName={surferDetails.name}
+        boardImage={boardDetails.image}
+        boardName={boardDetails.name}
       />
 
     </div>

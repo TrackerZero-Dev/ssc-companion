@@ -1,5 +1,17 @@
+import { getIDBCache, setIDBCache, TTL_48H } from './cacheUtils';
+
 export async function fetchBase64Image(url: string): Promise<string> {
   if (!url) return '';
+  
+  const cacheKey = `img_base64_${url}`;
+  
+  try {
+    const cached = await getIDBCache<string>(cacheKey, TTL_48H);
+    if (cached) return cached;
+  } catch (e) {
+    console.warn("Failed to read image cache", e);
+  }
+
   try {
     let finalUrl = url;
     // Fandom Wiki Special:FilePath resolving
@@ -19,12 +31,21 @@ export async function fetchBase64Image(url: string): Promise<string> {
     
     const res = await fetch(finalUrl, { referrerPolicy: 'no-referrer' });
     const blob = await res.blob();
-    return new Promise<string>((resolve, reject) => {
+    
+    const base64 = await new Promise<string>((resolve, reject) => {
       const reader = new FileReader();
       reader.onloadend = () => resolve(reader.result as string);
       reader.onerror = reject;
       reader.readAsDataURL(blob);
     });
+
+    try {
+      await setIDBCache(cacheKey, base64);
+    } catch (e) {
+      console.warn("Failed to write image cache", e);
+    }
+
+    return base64;
   } catch (e) {
     console.error("Failed to fetch image as base64:", e);
     return url; // fallback to original url if fetch fails

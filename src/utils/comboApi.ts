@@ -1,3 +1,6 @@
+import { getLocalCache, setLocalCache, TTL_24H } from './cacheUtils';
+import wtf from 'wtf_wikipedia';
+
 export interface Perk {
   name: string;
   description: string;
@@ -9,18 +12,6 @@ export interface EntityDetails {
   name: string;
   image: string;
   perks: Perk[];
-}
-
-export async function fetchCategoryMembers(category: string): Promise<string[]> {
-  try {
-    const url = `https://subway-surfer-city.fandom.com/api.php?action=query&list=categorymembers&cmtitle=Category:${category}&cmlimit=500&format=json&origin=*`;
-    const response = await fetch(url);
-    const data = await response.json();
-    return data.query?.categorymembers?.map((cm: any) => cm.title) || [];
-  } catch (e) {
-    console.error(`Failed to fetch category ${category}:`, e);
-    return [];
-  }
 }
 
 export async function fetchPageWikitext(title: string): Promise<string> {
@@ -35,70 +26,40 @@ export async function fetchPageWikitext(title: string): Promise<string> {
   }
 }
 
-export function extractImageFilename(wikitext: string): string | null {
-  // Looks for |Image = File:Name.png or | Image = Name.png
-  const match = wikitext.match(/\|\s*Image\s*=\s*(?:File:)?([^|\n]+)/i);
-  if (match) {
-    return match[1].trim();
-  }
-  return null;
-}
-
 export function parsePerks(wikitext: string): Perk[] {
   const perks: Perk[] = [];
-  // Regex to match {{Perk ... }} blocks
-  // Note: Wikitext templates can be nested or have multiple lines, so we match from {{Perk to the next }}
-  // (simplified regex, assuming standard formatting like the example)
-  const perkBlocks = wikitext.match(/\{\{Perk[\s\S]*?\}\}/gi);
   
-  if (perkBlocks) {
-    for (const block of perkBlocks) {
-      const nameMatch = block.match(/\|\s*name\s*=\s*([^|\n]+)/i);
-      const descMatch = block.match(/\|\s*description\s*=\s*([^|\n]+)/i);
-      const statLabelMatch = block.match(/\|\s*stat_label\s*=\s*([^|\n]+)/i);
-      
-      const name = nameMatch ? nameMatch[1].trim() : 'Unknown Perk';
-      const description = descMatch ? descMatch[1].trim() : '';
-      const statLabel = statLabelMatch ? statLabelMatch[1].trim() : undefined;
-      
-      const levels: string[] = [];
-      for (let i = 1; i <= 10; i++) {
-        const lvMatch = block.match(new RegExp(`\\|\\s*lv${i}\\s*=\\s*([^|\\n}]+)`, 'i'));
-        if (lvMatch) {
-          levels.push(lvMatch[1].trim());
-        }
+  const doc = wtf(wikitext);
+  const templates = doc.templates();
+  
+  // Filter for templates that are named 'perk' (wtf_wikipedia lowercases template names)
+  const perkTemplates = templates.filter(t => t.json().template === 'perk');
+  
+  for (const tmpl of perkTemplates) {
+    const data = tmpl.json() as Record<string, string | number | undefined>;
+    
+    const name = data.name ? String(data.name).trim() : 'Unknown Perk';
+    const description = data.description ? String(data.description).trim() : '';
+    const statLabel = data.stat_label ? String(data.stat_label).trim() : undefined;
+    
+    const levels: string[] = [];
+    for (let i = 1; i <= 10; i++) {
+      const lvKey = `lv${i}`;
+      if (data[lvKey] !== undefined && data[lvKey] !== null) {
+        levels.push(String(data[lvKey]).trim());
       }
-      
-      perks.push({
-        name,
-        description,
-        statLabel,
-        levels: levels.length > 0 ? levels : undefined
-      });
     }
+    
+    perks.push({
+      name,
+      description,
+      statLabel,
+      levels: levels.length > 0 ? levels : undefined
+    });
   }
+  
   return perks;
 }
-
-export async function fetchEntityDetails(name: string): Promise<EntityDetails | null> {
-  const wikitext = await fetchPageWikitext(name);
-  if (!wikitext) return null;
-  
-  const perks = parsePerks(wikitext);
-  const imageFilename = extractImageFilename(wikitext);
-  let image = '';
-  
-  if (imageFilename) {
-    image = `https://subway-surfer-city.fandom.com/wiki/Special:FilePath/${encodeURIComponent(imageFilename)}`;
-  }
-  
-  return {
-    name,
-    image,
-    perks
-  };
-}
-
 
 export interface RegistryEntity {
   name: string;
@@ -113,6 +74,14 @@ export interface ComboRegistry {
 
 export async function fetchComboRegistry(): Promise<ComboRegistry> {
   try {
+    const cacheKey = 'combo_registry';
+    const cached = getLocalCache<ComboRegistry>(cacheKey, TTL_24H);
+    if (cached) {
+      // Return cached immediately, but maybe we should trigger a background fetch?
+      // User asked for "localStorage, 24h", so strictly returning cached is fine.
+      return cached;
+    }
+
     const wikitext = await fetchPageWikitext('User:Tracker0Zero/ComboRegistry');
     const registry: ComboRegistry = { surfers: [], boards: [] };
     
@@ -146,6 +115,8 @@ export async function fetchComboRegistry(): Promise<ComboRegistry> {
         }
       }
     }
+
+    setLocalCache('combo_registry', registry);
     return registry;
   } catch (e) {
     console.error("Failed to fetch combo registry:", e);
@@ -154,7 +125,14 @@ export async function fetchComboRegistry(): Promise<ComboRegistry> {
 }
 
 export async function fetchEntityPerks(name: string): Promise<Perk[]> {
+  const cacheKey = `combo_perks_${name}`;
+  const cached = getLocalCache<Perk[]>(cacheKey, TTL_24H);
+  if (cached) return cached;
+
   const wikitext = await fetchPageWikitext(name);
   if (!wikitext) return [];
-  return parsePerks(wikitext);
+
+  const perks = parsePerks(wikitext);
+  setLocalCache(cacheKey, perks);
+  return perks;
 }

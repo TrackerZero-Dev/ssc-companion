@@ -12,7 +12,8 @@ import { TermsOfService } from './TermsOfService';
 import { CreditsPage } from './CreditsPage';
 import { AboutUsPage } from './AboutUsPage';
 import { ComboCardGenerator } from './ComboCardGenerator';
-import { Moon, Sun, Info, ChevronUp, ArrowLeft, LayoutDashboard, Calculator, TrendingUp, Image as ImageIcon } from 'lucide-react';
+import { SettingsPage } from './SettingsPage';
+import { Moon, Sun, Info, ChevronUp, ArrowLeft, LayoutDashboard, Calculator, TrendingUp, Image as ImageIcon, Settings } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useToast } from '../contexts/ToastContext';
 
@@ -30,7 +31,7 @@ export function MainLayout() {
   };
   
   const pathParts = location.pathname.split('/').filter(Boolean);
-  const currentView = ['upgrade', 'farming', 'privacy', 'terms', 'credits', 'about', 'combo-cards'].includes(pathParts[0]) ? pathParts[0] : 'hub';
+  const currentView = ['upgrade', 'farming', 'privacy', 'terms', 'credits', 'about', 'combo-cards', 'settings'].includes(pathParts[0]) ? pathParts[0] : 'hub';
   const activeFarmingTab = (pathParts[0] === 'farming' && pathParts[1]) ? (pathParts[1] as 'info' | 'coin' | 'score' | 'contribute') : 'info';
   
   const scrollPositions = useRef<Record<string, number>>({});
@@ -83,7 +84,7 @@ export function MainLayout() {
     const pathParts = location.pathname.split('/').filter(Boolean);
     if (pathParts.length === 0) return;
 
-    const validTopRoutes = ['upgrade', 'farming', 'privacy', 'terms', 'credits', 'about', 'combo-cards'];
+    const validTopRoutes = ['upgrade', 'farming', 'privacy', 'terms', 'credits', 'about', 'combo-cards', 'settings'];
     const first = pathParts[0];
 
     if (!validTopRoutes.includes(first) || (first === 'combo-cards' && !isDeveloper)) {
@@ -171,6 +172,7 @@ export function MainLayout() {
               {currentView === 'credits' && <span className="ml-2 pl-2 border-l border-[var(--theme-border)] text-[var(--theme-muted)] text-sm sm:text-base font-normal">Credits</span>}
               {currentView === 'about' && <span className="ml-2 pl-2 border-l border-[var(--theme-border)] text-[var(--theme-muted)] text-sm sm:text-base font-normal">About Us</span>}
               {currentView === 'combo-cards' && <span className="ml-2 pl-2 border-l border-[var(--theme-border)] text-[var(--theme-muted)] text-sm sm:text-base font-normal">Combo Cards (WIP)</span>}
+              {currentView === 'settings' && <span className="ml-2 pl-2 border-l border-[var(--theme-border)] text-[var(--theme-muted)] text-sm sm:text-base font-normal">Settings</span>}
             </div>
           </div>
           <div className="flex items-center gap-2 sm:gap-4">
@@ -180,6 +182,13 @@ export function MainLayout() {
               title="Toggle Theme"
             >
               {isDark ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+            <button 
+              onClick={() => navigate('/settings')}
+              className={`p-2 rounded-xl hover:bg-[var(--theme-bg)] transition-colors border border-transparent hover:border-[var(--theme-border)]/50 ${currentView === 'settings' ? 'text-[var(--theme-fg)] border-[var(--theme-border)]/50' : 'text-[var(--theme-muted)]'}`}
+              title="Settings"
+            >
+              <Settings size={18} />
             </button>
           </div>
         </div>
@@ -301,6 +310,7 @@ export function MainLayout() {
           </div>
         )}
         
+        {currentView === 'settings' && <SettingsPage isDark={isDark} setIsDark={setIsDark} />}
         {currentView === 'privacy' && <PrivacyPolicy />}
         {currentView === 'terms' && <TermsOfService />}
         {currentView === 'credits' && <CreditsPage onToggleDeveloper={toggleDeveloper} />}
