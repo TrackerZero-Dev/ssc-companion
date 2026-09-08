@@ -160,42 +160,79 @@ export function ComboCard({
 
             {/* Stats */}
             {showStats && (
-              <div className="grid grid-cols-2 gap-4">
-              <div 
-                className="p-4 rounded-3xl backdrop-blur-md border flex flex-col items-center justify-center text-center"
-                style={{ backgroundColor: theme.cardBg, borderColor: theme.borderColor }}
-              >
-                <TrendingUp size={24} className="mb-2 opacity-80" />
-                <p className="text-2xl font-bold" style={{ fontFamily: 'inherit' }}>{activeComboScore.avg_rppm ? activeComboScore.avg_rppm.toLocaleString() : '?'}</p>
-                <p className="text-xs uppercase tracking-wider font-semibold opacity-80">Avg RPPM</p>
-                {activeComboScore.runs > 0 && <p className="text-[10px] mt-1 opacity-60">Based on {activeComboScore.runs} run{activeComboScore.runs === 1 ? '' : 's'}</p>}
-                {activeComboScore.isCrewIndependent && activeComboScore.avg_rppm > 0 && (
-                  <span 
-                    className="mt-1.5 px-2 py-0.5 rounded-full text-[9px] font-semibold tracking-wide uppercase opacity-75 border"
-                    style={{ borderColor: theme.borderColor }}
+              <div className="grid grid-cols-2 gap-3.5 w-full">
+                {/* Score Stat Box */}
+                <div 
+                  className="px-3 py-3.5 rounded-3xl backdrop-blur-md border flex flex-col items-center justify-center text-center min-w-0 overflow-hidden"
+                  style={{ backgroundColor: theme.cardBg, borderColor: theme.borderColor }}
+                >
+                  <TrendingUp size={22} className="mb-1.5 opacity-80 shrink-0" />
+                  <p 
+                    className={`font-bold tracking-tight whitespace-nowrap leading-none mb-1 ${
+                      (activeComboScore.avg_rppm ? activeComboScore.avg_rppm.toLocaleString().length : 1) > 7 
+                        ? 'text-lg' 
+                        : (activeComboScore.avg_rppm ? activeComboScore.avg_rppm.toLocaleString().length : 1) > 5 
+                          ? 'text-xl' 
+                          : 'text-2xl'
+                    }`} 
+                    style={{ fontFamily: 'inherit' }}
                   >
-                    Crew Independent
-                  </span>
-                )}
-              </div>
-              <div 
-                className="p-4 rounded-3xl backdrop-blur-md border flex flex-col items-center justify-center text-center"
-                style={{ backgroundColor: theme.cardBg, borderColor: theme.borderColor }}
-              >
-                <CirclePlay size={24} className="mb-2 opacity-80" />
-                <p className="text-2xl font-bold" style={{ fontFamily: 'inherit' }}>{activeComboCoin.avg_cpm ? activeComboCoin.avg_cpm.toLocaleString() : '?'}</p>
-                <p className="text-xs uppercase tracking-wider font-semibold opacity-80">Avg CPM</p>
-                {activeComboCoin.runs > 0 && <p className="text-[10px] mt-1 opacity-60">Based on {activeComboCoin.runs} run{activeComboCoin.runs === 1 ? '' : 's'}</p>}
-                {activeComboCoin.isCrewIndependent && activeComboCoin.avg_cpm > 0 && (
-                  <span 
-                    className="mt-1.5 px-2 py-0.5 rounded-full text-[9px] font-semibold tracking-wide uppercase opacity-75 border"
-                    style={{ borderColor: theme.borderColor }}
+                    {activeComboScore.avg_rppm ? activeComboScore.avg_rppm.toLocaleString() : '?'}
+                  </p>
+                  <p className="text-[11px] uppercase tracking-wider font-semibold opacity-80 whitespace-nowrap leading-tight">
+                    Avg RPPM
+                  </p>
+                  {activeComboScore.runs > 0 && (
+                    <p className="text-[10px] mt-1 opacity-60 whitespace-nowrap leading-tight">
+                      Based on {activeComboScore.runs} run{activeComboScore.runs === 1 ? '' : 's'}
+                    </p>
+                  )}
+                  {activeComboScore.isCrewIndependent && activeComboScore.avg_rppm > 0 && (
+                    <span 
+                      className="mt-1.5 px-2 py-0.5 rounded-full text-[8.5px] font-semibold tracking-normal uppercase opacity-80 border whitespace-nowrap max-w-full truncate leading-tight"
+                      style={{ borderColor: theme.borderColor }}
+                    >
+                      Crew Independent
+                    </span>
+                  )}
+                </div>
+
+                {/* Coin Stat Box */}
+                <div 
+                  className="px-3 py-3.5 rounded-3xl backdrop-blur-md border flex flex-col items-center justify-center text-center min-w-0 overflow-hidden"
+                  style={{ backgroundColor: theme.cardBg, borderColor: theme.borderColor }}
+                >
+                  <CirclePlay size={22} className="mb-1.5 opacity-80 shrink-0" />
+                  <p 
+                    className={`font-bold tracking-tight whitespace-nowrap leading-none mb-1 ${
+                      (activeComboCoin.avg_cpm ? activeComboCoin.avg_cpm.toLocaleString().length : 1) > 7 
+                        ? 'text-lg' 
+                        : (activeComboCoin.avg_cpm ? activeComboCoin.avg_cpm.toLocaleString().length : 1) > 5 
+                          ? 'text-xl' 
+                          : 'text-2xl'
+                    }`} 
+                    style={{ fontFamily: 'inherit' }}
                   >
-                    Crew Independent
-                  </span>
-                )}
+                    {activeComboCoin.avg_cpm ? activeComboCoin.avg_cpm.toLocaleString() : '?'}
+                  </p>
+                  <p className="text-[11px] uppercase tracking-wider font-semibold opacity-80 whitespace-nowrap leading-tight">
+                    Avg CPM
+                  </p>
+                  {activeComboCoin.runs > 0 && (
+                    <p className="text-[10px] mt-1 opacity-60 whitespace-nowrap leading-tight">
+                      Based on {activeComboCoin.runs} run{activeComboCoin.runs === 1 ? '' : 's'}
+                    </p>
+                  )}
+                  {activeComboCoin.isCrewIndependent && activeComboCoin.avg_cpm > 0 && (
+                    <span 
+                      className="mt-1.5 px-2 py-0.5 rounded-full text-[8.5px] font-semibold tracking-normal uppercase opacity-80 border whitespace-nowrap max-w-full truncate leading-tight"
+                      style={{ borderColor: theme.borderColor }}
+                    >
+                      Crew Independent
+                    </span>
+                  )}
+                </div>
               </div>
-            </div>
             )}
           </div>
 
