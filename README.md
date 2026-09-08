@@ -1,76 +1,105 @@
 # SSC Companion
 
-**SSC Companion** is a specialized web application designed for the *Subway Surfers City* Fandom Wiki community. It serves as a visualizer and a code generator to manage, calculate, and update the farming meta data (both for Coins and Scores). 
+**SSC Companion** is an all-in-one companion toolkit and data hub designed for the *Subway Surfers City* Fandom Wiki community and players. It provides meta data visualizers, farming run calculators, an upgrade cost calculator, Lua data module generators, and a shareable Combo Card Generator with custom theme engines and typography.
 
-The app allows contributors to effortlessly input raw data from their runs, reverse-engineer game formulas (like RPPM and CPM), update existing averages, and generate the Lua code required for the Fandom Wiki's Data Modules.
+---
 
-## 🌟 Features
+## 🌟 Key Features
 
-- **Live Data Fetching**: Directly fetches existing Lua code from the Fandom Wiki (`Module:CoinFarmingData` and `Module:ScoreFarmingData`) and parses it into a user-friendly UI.
-- **Accurate Mathematical Formulas**: Uses reverse-engineered game formulas to calculate precise CPM (Coins Per Minute) and RPPM (Run Points Per Minute).
-- **Automated Data Averages**: Automatically groups runs by Surfer and Board combinations, updating the average RPPM/CPM based on new inputs.
-- **Lua Code Generator**: Instantly generates valid Lua module code reflecting the updated data averages, ready to be copied and pasted onto the Wiki.
-- **Dark/Light Theme**: Sleek UI with theme persistence built-in, defaulting to Dark Mode.
-- **Hidden Contributor Mode**: An unlockable mode with advanced calculation forms designed strictly for wiki data maintainers.
-- **Responsive Design**: Built with a mobile-first approach ensuring it works smoothly on all screen sizes.
+### 🎴 Combo Card Generator
+- **Shareable Card Builder**: Craft high-resolution, aesthetic info cards for any Surfer, Board, and Crew combination.
+- **Dynamic Wiki Perk Parsing**: Automatically extracts live ability perks, descriptions, and mastery unlock requirements directly from the Subway Surfers City Fandom Wiki.
+- **Curated & Dynamic Theme Engine**: Choose from handcrafted premium themes (Neon, Cyberpunk, Royal Gold, Minimalist, Pastel, etc.) or automatically extract dynamic color palettes directly from character and board artwork.
+- **Typography Engine**: Integrated Google Fonts library with curated font pairings (Display, Sans-serif, Serif, Monospace, Handwriting, Retro) plus support for importing custom Google Fonts.
+- **Meta Stats & Fallback Engine**: Live integration with score (RPPM) and coin (CPM) farming databases. Automatically detects exact crew match runs and seamlessly falls back to crew-independent baseline stats with clear status indicators.
+- **100% WYSIWYG High-Res Export**: Generates pixel-perfect, high-DPI PNG downloads using isolated offscreen 1:1 canvas rendering and embedded base64 font stylesheets.
 
-## 📑 Application Tabs
+### 💰 Coin & Score Farming Meta
+- **Live Wiki Data Synchronization**: Connects to Fandom Wiki modules (`Module:CoinFarmingData` and `Module:ScoreFarmingData`) and parses them into responsive, searchable tables.
+- **Accurate Mathematical Formulas**: Calculates precise **Coins Per Minute (CPM)** and **Run Points Per Minute (RPPM)** normalized by character levels, board multipliers, and global bonuses.
+- **Interactive Calculator**: Test custom run scenarios to compute projected scores, coins, and farming efficiency.
+- **Lua Code Generator**: Instantly produces clean, formatted Lua table code ready to paste directly into Wiki Data Modules.
 
-1. **How it Works**  
-   Provides detailed explanations of the math behind the formulas used in the game. Explains RPPM (Run Points Per Minute) and CPM (Coins Per Minute), how they normalize data, and how a user can calculate their expected final score/coins based on their stats.
+### ⚡ Upgrade Cost Calculator
+- **Resource Planner**: Accurately calculate the exact Coins, Tokens, and Character/Board Cards required to upgrade characters and boards across any level range.
 
-2. **Coin Farming**  
-   Visualizes the Coin Farming Meta. Displays existing base stats for different Surfer and Board combinations. (When in Contributor Mode: allows adding new run data like Duration and Coins Collected to calculate and update averages).
+### 🌐 Localization & Interface
+- Built with internationalization architecture (`i18next`), currently configured for **English (EN)**.
 
-3. **Score Farming**  
-   Visualizes the Score Farming Meta. Displays the existing base stats for combinations. (When in Contributor Mode: allows adding new run data like Surfer Level, Board Level, Stars, Duration, Global Bonus, and Final Score to precisely calculate base RPPM).
+### 🌓 Aesthetic UI & Theme System
+- Built with a fluid, accessible interface supporting both **Light and Dark themes**, persistent local preferences, and toast notifications.
 
-4. **How to Contribute**  
-   Guidelines for community members who want to submit their farming runs. Details the minimum run requirements (duration, levels, abilities), the exact data needed, and the Wiki maintainers to contact for data submission.
+---
+
+## 📑 Application Navigation
+
+1. **Hub / Dashboard**: Quick access to all utilities and modules.
+2. **Farming Hub**:
+   - **Coin Farming**: Track, analyze, and filter coin farming combinations.
+   - **Score Farming**: Track, analyze, and filter high-score farming combinations.
+   - **How it Works**: Deep dive into game mechanics, math formulas, RPPM/CPM normalization, and multipliers.
+   - **How to Contribute**: Run guidelines for submitting data to wiki maintainers.
+3. **Combo Cards**: Design and export customized combo profile cards.
+4. **Upgrade Calculator**: Compute costs and resource requirements for level progressions.
+5. **Settings & Legal**: Theme toggles, cache and storage management, terms, privacy policy, and credits.
+
+---
 
 ## 🛠️ Contributor Mode
 
-Contributor Mode is a hidden functionality aimed at Wiki maintainers. 
-- **To Unlock**: Tap the header/title 5 times in quick succession.
-- **Features Unlocked**: Reveals the "Add & Update Data" calculation forms inside the Coin Farming and Score Farming tabs, along with the Lua Code Generator.
+Contributor Mode provides advanced calculation forms and Lua code generators designed for Wiki maintainers.
+- **To Unlock**: Tap the header or title in the Farming section 5 times in quick succession.
+- **Features Unlocked**: Reveals the "Add & Update Data" calculation forms in the Coin and Score Farming tabs, along with the Lua Code Generator.
+
+---
 
 ## 💻 Tech Stack
 
-- **React 19** - UI Framework
-- **Vite** - Build Tool
-- **Tailwind CSS 4** - Styling
-- **Lucide React** - Icons
-- **i18next** - Localization/Internationalization
-- **Framer Motion** - Animations
-- **TypeScript** - Type safety
+- **Framework**: React 19 + TypeScript
+- **Bundler & Tooling**: Vite
+- **Styling**: Tailwind CSS v4
+- **Icons**: Lucide React
+- **Animations**: Motion (`motion/react`)
+- **Card Exporting**: `html-to-image`
+- **Wikitext Parser**: `wtf_wikipedia`
+- **Color Extraction**: `node-vibrant`
+- **Client Storage**: `idb-keyval` (IndexedDB)
+- **Internationalization**: `i18next` + `react-i18next`
+
+---
 
 ## 🚀 Getting Started
 
 ### Prerequisites
-Make sure you have [Node.js](https://nodejs.org/) installed on your machine.
+Make sure you have [Node.js](https://nodejs.org/) (v18+) installed.
 
 ### Installation
 
-1. **Clone the repository** (if applicable) or download the source code.
+1. **Clone the repository** (or extract project files):
+   ```bash
+   git clone <repo-url>
+   cd ssc-companion
+   ```
+
 2. **Install dependencies**:
    ```bash
    npm install
    ```
-3. **Run the development server**:
+
+3. **Start the development server**:
    ```bash
    npm run dev
    ```
-   The application will start on `http://localhost:3000`.
+   Open `http://localhost:3000` in your browser.
 
 ### Building for Production
-To create an optimized production build:
+
 ```bash
 npm run build
 ```
-This will generate the built assets in the `dist` directory. You can preview the production build using:
-```bash
-npm run preview
-```
+Generates optimized static assets in the `dist/` directory ready for deployment on any static host (Vercel, Netlify, Cloudflare Pages, GitHub Pages).
+
+---
 
 ## 🌐 Fandom Modules Integrated
 - [Module:CoinFarmingData](https://subway-surfer-city.fandom.com/wiki/Module:CoinFarmingData)
@@ -78,5 +107,7 @@ npm run preview
 - [Coin Farming Meta](https://subway-surfer-city.fandom.com/wiki/Coin_Farming_Meta)
 - [Score Farming Meta](https://subway-surfer-city.fandom.com/wiki/Score_Farming_Meta)
 
+---
+
 ## 🤝 Contributing
-For submitting game data, please follow the instructions in the **How to Contribute** tab of the application. Contact `Tracker0Zero` or `Zae_Simpson` on the Fandom Wiki Message Walls.
+For submitting game data, please follow the guidelines in the **How to Contribute** tab or reach out to `Tracker0Zero` and `Zae_Simpson` on the Subway Surfers City Fandom Wiki Message Walls.

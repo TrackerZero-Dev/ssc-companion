@@ -5,7 +5,8 @@ import { fetchComboRegistry, fetchEntityPerks, RegistryEntity, ComboRegistry, En
 import { fetchBase64Image } from '../utils/imageUtils';
 import { useToast } from '../contexts/ToastContext';
 import { PREMIUM_THEMES, CardTheme } from '../lib/themes';
-import { extractColorSet, createComboThemePalette, ExtractedColorSet } from '../utils/themeExtractor';
+import { FontItem, getEmbeddableFontCss, injectFontStylesheet, preloadAllCuratedFonts, getGoogleFontUrlByFamily, CURATED_FONTS } from '../lib/fonts';
+import { extractColorSet, createComboThemePalette, ExtractedColorSet, AutoThemeMode } from '../utils/themeExtractor';
 
 import { ComboCard } from './combo/ComboCard';
 import { ComboControls } from './combo/ComboControls';
@@ -56,6 +57,25 @@ export function ComboCardGenerator({ scoreData, coinData, initialCombo }: { scor
   });
   useEffect(() => localStorage.setItem('farming_app_combo_themeId', selectedThemeId), [selectedThemeId]);
   const [isThemeModalOpen, setIsThemeModalOpen] = useState(false);
+
+  const autoThemeMode: AutoThemeMode = 'vibrant';
+
+  const [activeFont, setActiveFont] = useState<FontItem | null>(() => {
+    try {
+      const saved = localStorage.getItem('farming_app_font_override');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+  useEffect(() => {
+    if (activeFont) {
+      localStorage.setItem('farming_app_font_override', JSON.stringify(activeFont));
+    } else {
+      localStorage.removeItem('farming_app_font_override');
+    }
+  }, [activeFont]);
+
   const [customThemes, setCustomThemes] = useState<CardTheme[]>(() => {
     const saved = localStorage.getItem('farming_app_combo_customThemes');
     return saved ? JSON.parse(saved) : [];
@@ -68,6 +88,7 @@ export function ComboCardGenerator({ scoreData, coinData, initialCombo }: { scor
   // Refs
   const containerRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const exportCardRef = useRef<HTMLDivElement>(null);
 
   // Combo Selection
   const [selectedSurferName, setSelectedSurferName] = useState<string>(() => {
@@ -162,7 +183,7 @@ export function ComboCardGenerator({ scoreData, coinData, initialCombo }: { scor
   }, [surferDetails.name, boardDetails.name]);
 
   const allThemes = useMemo(() => {
-    const comboPalette = createComboThemePalette(surferColors, boardColors);
+    const comboPalette = createComboThemePalette(surferColors, boardColors, autoThemeMode);
     return [
       ...PREMIUM_THEMES.map(theme => {
         if (theme.id === 'dynamic-combo') {
@@ -176,9 +197,64 @@ export function ComboCardGenerator({ scoreData, coinData, initialCombo }: { scor
       }),
       ...customThemes,
     ];
-  }, [surferColors, boardColors, dynamicThemeName, customThemes]);
+  }, [surferColors, boardColors, autoThemeMode, dynamicThemeName, customThemes]);
 
-  const currentTheme = allThemes.find(t => t.id === selectedThemeId) || PREMIUM_THEMES[0];
+  const baseTheme = allThemes.find(t => t.id === selectedThemeId) || PREMIUM_THEMES[0];
+
+  const handleSelectThemeId = (id: string) => {
+    setSelectedThemeId(id);
+    const targetTheme = allThemes.find(t => t.id === id);
+    if (targetTheme) {
+      if (targetTheme.fontFamily) {
+        const clean = targetTheme.fontFamily.split(',')[0].replace(/['"]/g, '').trim();
+        const matchingCurated = CURATED_FONTS.find(
+          f => f.family.toLowerCase() === targetTheme.fontFamily.toLowerCase() || f.name.toLowerCase() === clean.toLowerCase()
+        );
+        if (matchingCurated) {
+          setActiveFont(matchingCurated);
+        } else {
+          setActiveFont({
+            name: clean,
+            family: targetTheme.fontFamily,
+            url: targetTheme.fontUrl || getGoogleFontUrlByFamily(targetTheme.fontFamily),
+            category: 'Display'
+          });
+        }
+      } else {
+        setActiveFont(null);
+      }
+      if (targetTheme.fontUrl) {
+        injectFontStylesheet(targetTheme.fontUrl);
+      }
+    }
+  };
+
+  const currentTheme = useMemo(() => {
+    if (activeFont) {
+      return {
+        ...baseTheme,
+        fontFamily: activeFont.family,
+        fontUrl: activeFont.url,
+      };
+    }
+    return baseTheme;
+  }, [baseTheme, activeFont]);
+
+  const activeFontName = useMemo(() => {
+    if (activeFont?.name) return activeFont.name;
+    const family = currentTheme.fontFamily || '';
+    if (!family || family === 'inherit') return 'Default (System)';
+    const clean = family.split(',')[0].replace(/['"]/g, '').trim();
+    return clean || 'Default';
+  }, [activeFont, currentTheme.fontFamily]);
+
+  // Ensure curated fonts and active theme fonts are loaded immediately for accurate live preview
+  useEffect(() => {
+    preloadAllCuratedFonts();
+    if (currentTheme.fontUrl) {
+      injectFontStylesheet(currentTheme.fontUrl);
+    }
+  }, [currentTheme.fontUrl]);
 
   // 1 & 2. Fetch Entity Details and Base64 Images from Wiki when selection changes
   useEffect(() => {
@@ -292,60 +368,103 @@ export function ComboCardGenerator({ scoreData, coinData, initialCombo }: { scor
   }, [selectedCrew, isRegistryLoaded, registry]);
 
   // 3. Find stats dynamically from our local data with exact combo matching (including crew members)
+  // or fallback to crew-independent baseline stats
   const activeComboScore = useMemo(() => {
-    if (!selectedSurferName || !selectedBoardName) return { avg_rppm: 0, runs: 0 };
+    if (!selectedSurferName || !selectedBoardName) return { avg_rppm: 0, runs: 0, isCrewIndependent: false };
 
     const normSelCrew = (showCrew ? selectedCrew : [])
       .map(c => c?.trim().toLowerCase())
       .filter((c): c is string => Boolean(c))
       .sort();
 
-    const match = scoreData.find(s => {
-      if (
-        s.surfer?.trim().toLowerCase() !== selectedSurferName.trim().toLowerCase() ||
-        s.board?.trim().toLowerCase() !== selectedBoardName.trim().toLowerCase()
-      ) {
-        return false;
-      }
+    const matchingCombos = scoreData.filter(s =>
+      s.surfer?.trim().toLowerCase() === selectedSurferName.trim().toLowerCase() &&
+      s.board?.trim().toLowerCase() === selectedBoardName.trim().toLowerCase()
+    );
 
+    // If crew is selected, check exact crew match first
+    if (normSelCrew.length > 0) {
+      const exactMatch = matchingCombos.find(s => {
+        const dataCrew = [s.crew1, s.crew2, s.crew3]
+          .map(c => c?.trim().toLowerCase())
+          .filter((c): c is string => Boolean(c))
+          .sort();
+
+        if (dataCrew.length !== normSelCrew.length) return false;
+        return dataCrew.every((c, idx) => c === normSelCrew[idx]);
+      });
+
+      if (exactMatch) {
+        return { avg_rppm: exactMatch.avg_rppm, runs: exactMatch.runs, isCrewIndependent: false };
+      }
+    }
+
+    // Look for base combo without crew
+    const baseMatch = matchingCombos.find(s => {
       const dataCrew = [s.crew1, s.crew2, s.crew3]
         .map(c => c?.trim().toLowerCase())
-        .filter((c): c is string => Boolean(c))
-        .sort();
-
-      if (dataCrew.length !== normSelCrew.length) return false;
-      return dataCrew.every((c, idx) => c === normSelCrew[idx]);
+        .filter((c): c is string => Boolean(c));
+      return dataCrew.length === 0;
     });
 
-    return match ? { avg_rppm: match.avg_rppm, runs: match.runs } : { avg_rppm: 0, runs: 0 };
+    if (baseMatch) {
+      return { 
+        avg_rppm: baseMatch.avg_rppm, 
+        runs: baseMatch.runs, 
+        isCrewIndependent: normSelCrew.length > 0 
+      };
+    }
+
+    return { avg_rppm: 0, runs: 0, isCrewIndependent: false };
   }, [scoreData, selectedSurferName, selectedBoardName, selectedCrew, showCrew]);
 
   const activeComboCoin = useMemo(() => {
-    if (!selectedSurferName || !selectedBoardName) return { avg_cpm: 0, runs: 0 };
+    if (!selectedSurferName || !selectedBoardName) return { avg_cpm: 0, runs: 0, isCrewIndependent: false };
 
     const normSelCrew = (showCrew ? selectedCrew : [])
       .map(c => c?.trim().toLowerCase())
       .filter((c): c is string => Boolean(c))
       .sort();
 
-    const match = coinData.find(s => {
-      if (
-        s.surfer?.trim().toLowerCase() !== selectedSurferName.trim().toLowerCase() ||
-        s.board?.trim().toLowerCase() !== selectedBoardName.trim().toLowerCase()
-      ) {
-        return false;
-      }
+    const matchingCombos = coinData.filter(s =>
+      s.surfer?.trim().toLowerCase() === selectedSurferName.trim().toLowerCase() &&
+      s.board?.trim().toLowerCase() === selectedBoardName.trim().toLowerCase()
+    );
 
+    // If crew is selected, check exact crew match first
+    if (normSelCrew.length > 0) {
+      const exactMatch = matchingCombos.find(s => {
+        const dataCrew = [s.crew1, s.crew2, s.crew3]
+          .map(c => c?.trim().toLowerCase())
+          .filter((c): c is string => Boolean(c))
+          .sort();
+
+        if (dataCrew.length !== normSelCrew.length) return false;
+        return dataCrew.every((c, idx) => c === normSelCrew[idx]);
+      });
+
+      if (exactMatch) {
+        return { avg_cpm: exactMatch.avg_cpm, runs: exactMatch.runs, isCrewIndependent: false };
+      }
+    }
+
+    // Look for base combo without crew
+    const baseMatch = matchingCombos.find(s => {
       const dataCrew = [s.crew1, s.crew2, s.crew3]
         .map(c => c?.trim().toLowerCase())
-        .filter((c): c is string => Boolean(c))
-        .sort();
-
-      if (dataCrew.length !== normSelCrew.length) return false;
-      return dataCrew.every((c, idx) => c === normSelCrew[idx]);
+        .filter((c): c is string => Boolean(c));
+      return dataCrew.length === 0;
     });
 
-    return match ? { avg_cpm: match.avg_cpm, runs: match.runs } : { avg_cpm: 0, runs: 0 };
+    if (baseMatch) {
+      return { 
+        avg_cpm: baseMatch.avg_cpm, 
+        runs: baseMatch.runs, 
+        isCrewIndependent: normSelCrew.length > 0 
+      };
+    }
+
+    return { avg_cpm: 0, runs: 0, isCrewIndependent: false };
   }, [coinData, selectedSurferName, selectedBoardName, selectedCrew, showCrew]);
 
   // Layout Observers
@@ -393,39 +512,78 @@ export function ComboCardGenerator({ scoreData, coinData, initialCombo }: { scor
     return () => observer.disconnect();
   }, [showPerks, fitToScreen]);
 
-  // Export Logic
+  // Export Logic using dedicated 1:1 offscreen export mount
   const exportImage = async () => {
-    if (!cardRef.current) return;
+    const targetNode = exportCardRef.current || cardRef.current;
+    if (!targetNode) return;
     setIsExporting(true);
-    
-    const originalScale = scale;
-    if (fitToScreen) {
-      setScale(1);
-      await new Promise(resolve => setTimeout(resolve, 150));
-    }
 
     try {
-      const dataUrl = await toPng(cardRef.current, {
+      // 1. Wait for document fonts to be ready
+      if ('fonts' in document) {
+        try {
+          await (document as any).fonts.ready;
+        } catch (fontErr) {
+          console.warn('FontFace ready check note:', fontErr);
+        }
+      }
+
+      // 2. Fetch embedded font CSS with base64 data URIs so SVG foreignObject renders exact fonts
+      const targetFontUrl = currentTheme.fontUrl || activeFont?.url || getGoogleFontUrlByFamily(currentTheme.fontFamily);
+      let fontEmbedCSS: string | undefined = undefined;
+      if (targetFontUrl) {
+        try {
+          const inlined = await getEmbeddableFontCss(targetFontUrl);
+          if (inlined) {
+            fontEmbedCSS = inlined;
+          }
+        } catch (cssErr) {
+          console.warn('Failed generating fontEmbedCSS:', cssErr);
+        }
+      }
+
+      // Allow one frame for layout stabilization
+      await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 50)));
+
+      const targetWidth = showPerks ? 800 : 450;
+      const targetHeight = targetNode.offsetHeight || (showPerks ? 600 : 480);
+
+      const dataUrl = await toPng(targetNode, {
         cacheBust: true,
         pixelRatio: 2,
         quality: 1,
-        style: { transform: 'scale(1)', transformOrigin: 'top left' }
+        width: targetWidth,
+        height: targetHeight,
+        fontEmbedCSS: fontEmbedCSS || undefined,
+        style: {
+          transform: 'none',
+          transformOrigin: 'top left',
+          width: `${targetWidth}px`,
+          minWidth: `${targetWidth}px`,
+          maxWidth: `${targetWidth}px`,
+          margin: '0',
+        }
       });
       
       const link = document.createElement('a');
-      link.download = `${selectedSurferName}_${selectedBoardName}_Combo.png`;
+      link.download = `${selectedSurferName || 'Surfer'}_${selectedBoardName || 'Board'}_Combo.png`;
       link.href = dataUrl;
       link.click();
       
-      addToast('Image exported successfully!', 'success');
+      addToast({
+        type: 'success',
+        title: 'Export Complete',
+        message: 'Combo card exported successfully!',
+      });
     } catch (err) {
       console.error('Failed to export image', err);
-      addToast('Failed to export image. Check console for details.', 'error');
+      addToast({
+        type: 'error',
+        title: 'Export Failed',
+        message: 'Failed to export image. Check console for details.',
+      });
     } finally {
       setIsExporting(false);
-      if (fitToScreen) {
-        setScale(originalScale);
-      }
     }
   };
 
@@ -466,6 +624,22 @@ export function ComboCardGenerator({ scoreData, coinData, initialCombo }: { scor
           setAutoAlign={setAutoAlign}
           currentTheme={currentTheme}
           openThemeModal={() => setIsThemeModalOpen(true)}
+          selectedFontName={activeFontName}
+          selectedFontFamily={activeFont?.family || baseTheme.fontFamily}
+          onSelectFont={(font) => {
+            setActiveFont(font);
+            if (baseTheme.isCustom) {
+              setCustomThemes(prev => prev.map(t => t.id === baseTheme.id ? { ...t, fontFamily: font.family, fontUrl: font.url } : t));
+            }
+          }}
+          onResetFont={() => {
+            setActiveFont(null);
+            addToast({
+              type: 'info',
+              title: 'Font Reset',
+              message: 'Reverted to theme default typography.',
+            });
+          }}
           exportImage={exportImage}
           isExporting={isExporting}
         />
@@ -505,18 +679,43 @@ export function ComboCardGenerator({ scoreData, coinData, initialCombo }: { scor
         </div>
       </div>
 
+      {/* Dedicated 1:1 Offscreen Mount for 100% WYSIWYG Export */}
+      <div 
+        aria-hidden="true"
+        className="fixed -left-[99999px] top-0 pointer-events-none opacity-0 select-none overflow-hidden"
+        style={{ width: showPerks ? '800px' : '450px' }}
+      >
+        <ComboCard 
+          cardRef={exportCardRef}
+          autoAlign={autoAlign}
+          scale={1}
+          theme={currentTheme}
+          surfer={surferDetails}
+          board={boardDetails}
+          crew={selectedCrew}
+          crewImageSrcs={crewImageSrcs}
+          surferImageSrc={surferImageSrc}
+          boardImageSrc={boardImageSrc}
+          activeComboScore={activeComboScore}
+          activeComboCoin={activeComboCoin}
+          showCrew={showCrew}
+          showStats={showStats}
+          showPerks={showPerks}
+          isLoadingSurfer={isLoadingSurfer}
+          isLoadingBoard={isLoadingBoard}
+          isLoadingCrew={isLoadingCrew}
+        />
+      </div>
+
       <ThemeModal 
         isOpen={isThemeModalOpen}
         onClose={() => setIsThemeModalOpen(false)}
         selectedThemeId={selectedThemeId}
-        onSelectThemeId={setSelectedThemeId}
+        onSelectThemeId={handleSelectThemeId}
         customThemes={customThemes}
         setCustomThemes={setCustomThemes}
         allThemes={allThemes}
-        surferName={surferDetails.name}
-        boardName={boardDetails.name}
       />
-
     </div>
   );
 }

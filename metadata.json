@@ -1,5 +1,6 @@
 {
   "name": "SSC Companion",
-  "description": "Fandom Wiki database code generator and data visualizer for Subway Surfers City.",
-  "requestFramePermissions": []
+  "description": "Comprehensive Subway Surfers City toolkit featuring Coin & Score Farming Meta visualizers, Upgrade Calculator, Lua Code Generator, and shareable Combo Card Generator with custom themes and typography.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

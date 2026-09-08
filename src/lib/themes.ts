@@ -174,20 +174,4 @@ export const PREMIUM_THEMES: CardTheme[] = [
   }
 ];
 
-export const GOOGLE_FONTS = [
-  { name: 'Default (System)', family: 'inherit', url: '' },
-  { name: 'Inter', family: "'Inter', sans-serif", url: "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" },
-  { name: 'Roboto', family: "'Roboto', sans-serif", url: "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" },
-  { name: 'Outfit', family: "'Outfit', sans-serif", url: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" },
-  { name: 'Montserrat', family: "'Montserrat', sans-serif", url: "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" },
-  { name: 'Poppins', family: "'Poppins', sans-serif", url: "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" },
-  { name: 'Playfair Display', family: "'Playfair Display', serif", url: "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" },
-  { name: 'Lora', family: "'Lora', serif", url: "https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" },
-  { name: 'Merriweather', family: "'Merriweather', serif", url: "https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" },
-  { name: 'Space Grotesk', family: "'Space Grotesk', sans-serif", url: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" },
-  { name: 'Bricolage Grotesque', family: "'Bricolage Grotesque', sans-serif", url: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&display=swap" },
-  { name: 'Cinzel', family: "'Cinzel', serif", url: "https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&display=swap" },
-  { name: 'DM Serif Display', family: "'DM Serif Display', serif", url: "https://fonts.googleapis.com/css2?family=DM+Serif+Display&display=swap" },
-  { name: 'Caveat', family: "'Caveat', cursive", url: "https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&display=swap" },
-  { name: 'Syne', family: "'Syne', sans-serif", url: "https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&display=swap" },
-];
+export { CURATED_FONTS, GOOGLE_FONTS, type FontItem } from './fonts';

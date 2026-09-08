@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Star, Zap, CirclePlay, TrendingUp, User } from 'lucide-react';
 import { CardTheme } from '../../lib/themes';
 import { EntityDetails } from '../../utils/comboApi';
+import { injectFontStylesheet } from '../../lib/fonts';
 
 export interface ComboCardProps {
   cardRef: React.RefObject<HTMLDivElement | null>;
@@ -14,8 +15,8 @@ export interface ComboCardProps {
   crewImageSrcs: [string, string, string];
   surferImageSrc: string;
   boardImageSrc: string;
-  activeComboScore: { avg_rppm: number; runs: number };
-  activeComboCoin: { avg_cpm: number; runs: number };
+  activeComboScore: { avg_rppm: number; runs: number; isCrewIndependent?: boolean };
+  activeComboCoin: { avg_cpm: number; runs: number; isCrewIndependent?: boolean };
   showCrew?: boolean;
   showStats?: boolean;
   showPerks?: boolean;
@@ -44,6 +45,12 @@ export function ComboCard({
   isLoadingBoard = false,
   isLoadingCrew = [false, false, false]
 }: ComboCardProps) {
+  useEffect(() => {
+    if (theme.fontUrl) {
+      injectFontStylesheet(theme.fontUrl);
+    }
+  }, [theme.fontUrl]);
+
   return (
     <div
       style={{
@@ -53,32 +60,25 @@ export function ComboCard({
         transition: 'transform 0.2s ease-out'
       }}
     >
-      {theme.fontUrl && (
-        <style dangerouslySetInnerHTML={{ __html: `@import url('${theme.fontUrl}');` }} />
-      )}
       <div 
         ref={cardRef}
-        className="relative overflow-hidden shadow-2xl transition-all duration-300 rounded-[2rem] flex flex-col shrink-0 origin-top"
+        className="relative overflow-hidden shadow-2xl rounded-[2rem] flex flex-col shrink-0 origin-top select-none"
         style={{
           background: theme.background,
           color: theme.color,
           width: showPerks ? '800px' : '450px',
           minWidth: showPerks ? '800px' : '450px',
           minHeight: showPerks ? '600px' : '480px',
-          fontFamily: theme.fontFamily,
-          ...(theme.fontFamily && theme.fontFamily !== 'inherit'
-            ? ({ ['--font-display' as any]: theme.fontFamily } as React.CSSProperties)
-            : {}),
+          fontFamily: theme.fontFamily || 'inherit',
         }}
       >
         {/* Card Header / Title */}
         <div className="p-8 pb-4 flex justify-between items-start z-10">
-          <div>
-            <p className="text-sm font-bold uppercase tracking-widest opacity-80 mb-1">Combo Profile</p>
-            <h2 className="text-4xl font-display font-bold tracking-tight">
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-bold uppercase tracking-widest opacity-80 mb-1">Combo Profile</p>
+            <h2 className="text-3xl font-bold tracking-tight leading-tight" style={{ fontFamily: 'inherit' }}>
               {surfer.name || '???'} & {board.name || '???'}
             </h2>
-
           </div>
         </div>
 
@@ -150,7 +150,7 @@ export function ComboCard({
                         <User size={24} className="opacity-20" />
                       )}
                     </div>
-                    <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider opacity-80 text-center leading-tight">
+                    <span className="text-xs font-bold uppercase tracking-wider opacity-80 text-center leading-tight truncate max-w-full px-1" style={{ fontFamily: 'inherit' }}>
                       {crew[i] || 'Empty Slot'}
                     </span>
                   </div>
@@ -166,18 +166,34 @@ export function ComboCard({
                 style={{ backgroundColor: theme.cardBg, borderColor: theme.borderColor }}
               >
                 <TrendingUp size={24} className="mb-2 opacity-80" />
-                <p className="text-2xl font-bold font-display">{activeComboScore.avg_rppm ? activeComboScore.avg_rppm.toLocaleString() : '?'}</p>
+                <p className="text-2xl font-bold" style={{ fontFamily: 'inherit' }}>{activeComboScore.avg_rppm ? activeComboScore.avg_rppm.toLocaleString() : '?'}</p>
                 <p className="text-xs uppercase tracking-wider font-semibold opacity-80">Avg RPPM</p>
                 {activeComboScore.runs > 0 && <p className="text-[10px] mt-1 opacity-60">Based on {activeComboScore.runs} run{activeComboScore.runs === 1 ? '' : 's'}</p>}
+                {activeComboScore.isCrewIndependent && activeComboScore.avg_rppm > 0 && (
+                  <span 
+                    className="mt-1.5 px-2 py-0.5 rounded-full text-[9px] font-semibold tracking-wide uppercase opacity-75 border"
+                    style={{ borderColor: theme.borderColor }}
+                  >
+                    Crew Independent
+                  </span>
+                )}
               </div>
               <div 
                 className="p-4 rounded-3xl backdrop-blur-md border flex flex-col items-center justify-center text-center"
                 style={{ backgroundColor: theme.cardBg, borderColor: theme.borderColor }}
               >
                 <CirclePlay size={24} className="mb-2 opacity-80" />
-                <p className="text-2xl font-bold font-display">{activeComboCoin.avg_cpm ? activeComboCoin.avg_cpm.toLocaleString() : '?'}</p>
+                <p className="text-2xl font-bold" style={{ fontFamily: 'inherit' }}>{activeComboCoin.avg_cpm ? activeComboCoin.avg_cpm.toLocaleString() : '?'}</p>
                 <p className="text-xs uppercase tracking-wider font-semibold opacity-80">Avg CPM</p>
                 {activeComboCoin.runs > 0 && <p className="text-[10px] mt-1 opacity-60">Based on {activeComboCoin.runs} run{activeComboCoin.runs === 1 ? '' : 's'}</p>}
+                {activeComboCoin.isCrewIndependent && activeComboCoin.avg_cpm > 0 && (
+                  <span 
+                    className="mt-1.5 px-2 py-0.5 rounded-full text-[9px] font-semibold tracking-wide uppercase opacity-75 border"
+                    style={{ borderColor: theme.borderColor }}
+                  >
+                    Crew Independent
+                  </span>
+                )}
               </div>
             </div>
             )}
@@ -190,8 +206,8 @@ export function ComboCard({
                 className={`p-6 rounded-3xl backdrop-blur-md border flex flex-col gap-4 ${!autoAlign ? "grow" : ""}`}
                 style={{ backgroundColor: theme.cardBg, borderColor: theme.borderColor }}
               >
-                <h3 className="font-display font-bold text-xl flex items-center gap-2">
-                  <Star size={20} /> {surfer.name}'s Perks
+                <h3 className="font-bold text-xl flex items-center gap-2" style={{ fontFamily: 'inherit' }}>
+                  <Star size={20} className="shrink-0" /> <span className="truncate">{surfer.name}'s Perks</span>
                 </h3>
                 <div className="flex flex-col gap-4">
                   {isLoadingSurfer ? (
@@ -227,8 +243,8 @@ export function ComboCard({
                 className={`p-6 rounded-3xl backdrop-blur-md border flex flex-col gap-4 ${!autoAlign ? "grow" : ""}`}
                 style={{ backgroundColor: theme.cardBg, borderColor: theme.borderColor }}
               >
-                <h3 className="font-display font-bold text-xl flex items-center gap-2">
-                  <Zap size={20} /> {board.name}'s Perks
+                <h3 className="font-bold text-xl flex items-center gap-2" style={{ fontFamily: 'inherit' }}>
+                  <Zap size={20} className="shrink-0" /> <span className="truncate">{board.name}'s Perks</span>
                 </h3>
                 <div className="flex flex-col gap-4">
                   {isLoadingBoard ? (

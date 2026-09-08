@@ -10,8 +10,14 @@ interface Toast {
   type: ToastType;
 }
 
+export type ToastOptions = {
+  message: string;
+  type?: ToastType;
+  title?: string;
+};
+
 interface ToastContextType {
-  addToast: (message: string, type?: ToastType) => void;
+  addToast: (messageOrOptions: string | ToastOptions, type?: ToastType) => void;
 }
 
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
@@ -19,9 +25,23 @@ const ToastContext = createContext<ToastContextType | undefined>(undefined);
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
 
-  const addToast = useCallback((message: string, type: ToastType = 'success') => {
+  const addToast = useCallback((messageOrOptions: string | ToastOptions, type: ToastType = 'success') => {
     const id = Math.random().toString(36).substring(2, 9);
-    setToasts(prev => [...prev, { id, message, type }]);
+    let msg = '';
+    let toastType: ToastType = type;
+
+    if (typeof messageOrOptions === 'object' && messageOrOptions !== null) {
+      msg = messageOrOptions.title 
+        ? `${messageOrOptions.title}: ${messageOrOptions.message}`
+        : messageOrOptions.message;
+      if (messageOrOptions.type) {
+        toastType = messageOrOptions.type;
+      }
+    } else {
+      msg = String(messageOrOptions);
+    }
+
+    setToasts(prev => [...prev, { id, message: msg, type: toastType }]);
 
     setTimeout(() => {
       setToasts(prev => prev.filter(t => t.id !== id));
