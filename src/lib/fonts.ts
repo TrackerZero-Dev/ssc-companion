@@ -94,7 +94,7 @@ export function preloadAllCuratedFonts(): void {
   document.head.appendChild(link);
 }
 
-const CUSTOM_FONTS_STORAGE_KEY = 'farming_app_custom_loaded_fonts';
+const CUSTOM_FONTS_STORAGE_KEY = 'ssc_custom_fonts';
 const fontCssCache = new Map<string, string>();
 
 /**
@@ -335,11 +335,39 @@ export async function loadGoogleFontDynamically(
   }
 
   try {
+    // 1. Verify existence against Google Fonts API endpoint
+    const res = await fetch(fontUrl);
+    if (!res.ok) {
+      if (res.status === 400 || res.status === 404) {
+        return { 
+          success: false, 
+          error: `Could not find "${fontName}" on Google Fonts. Please check spelling or URL.` 
+        };
+      }
+      return { 
+        success: false, 
+        error: `Google Fonts returned HTTP ${res.status} when searching for "${fontName}".` 
+      };
+    }
+
+    const cssText = await res.text();
+    // Google Fonts returns valid CSS containing '@font-face' and 'src: url(...)' for real fonts
+    if (!cssText.includes('@font-face') || !cssText.includes('src:')) {
+      return { 
+        success: false, 
+        error: `Could not find "${fontName}" on Google Fonts. Please check spelling or URL.` 
+      };
+    }
+
+    // Cache the verified CSS
+    fontCssCache.set(fontUrl, cssText);
+
+    // 2. Inject the verified stylesheet into the document
     const linkId = `custom-font-${encodeURIComponent(fontName)}`;
     injectFontStylesheet(fontUrl, linkId);
 
-    // Give browser a moment to download and register font
-    await new Promise(res => setTimeout(res, 200));
+    // Give browser a brief moment to parse font definition
+    await new Promise(resolve => setTimeout(resolve, 150));
 
     if ('fonts' in document) {
       try {
@@ -360,6 +388,6 @@ export async function loadGoogleFontDynamically(
     saveCustomFont(fontItem);
     return { success: true, font: fontItem };
   } catch (err: any) {
-    return { success: false, error: err?.message || 'Failed to load font from Google Fonts.' };
+    return { success: false, error: err?.message || `Failed to verify "${fontName}" on Google Fonts.` };
   }
 }

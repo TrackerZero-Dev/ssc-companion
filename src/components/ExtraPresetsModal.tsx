@@ -61,7 +61,7 @@ export function ExtraPresetsModal({
 }) {
   const [customPresets, setCustomPresets] = useState<ExtraPreset[]>(() => {
     try {
-      const saved = localStorage.getItem('farming_app_saved_extra_presets');
+      const saved = localStorage.getItem('ssc_combo_presets');
       if (saved) return JSON.parse(saved);
     } catch (e) {
       console.error('Failed to parse saved presets:', e);
@@ -71,7 +71,7 @@ export function ExtraPresetsModal({
 
   useEffect(() => {
     try {
-      localStorage.setItem('farming_app_saved_extra_presets', JSON.stringify(customPresets));
+      localStorage.setItem('ssc_combo_presets', JSON.stringify(customPresets));
     } catch (e) {
       console.error('Failed to save presets:', e);
     }

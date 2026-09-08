@@ -33,36 +33,36 @@ export function ComboCardGenerator({ scoreData, coinData, initialCombo }: { scor
 
   // UI States
   const [autoAlign, setAutoAlign] = useState(() => {
-    const saved = localStorage.getItem('farming_app_combo_autoAlign');
+    const saved = localStorage.getItem('ssc_combo_autoAlign');
     if (saved !== null) return saved === 'true';
     return true;
   });
-  useEffect(() => localStorage.setItem('farming_app_combo_autoAlign', String(autoAlign)), [autoAlign]);
+  useEffect(() => localStorage.setItem('ssc_combo_autoAlign', String(autoAlign)), [autoAlign]);
 
   const [fitToScreen, setFitToScreen] = useState(() => {
-    const saved = localStorage.getItem('farming_app_combo_fitToScreen');
+    const saved = localStorage.getItem('ssc_combo_fitToScreen');
     if (saved !== null) return saved === 'true';
     return true;
   });
-  useEffect(() => localStorage.setItem('farming_app_combo_fitToScreen', String(fitToScreen)), [fitToScreen]);
+  useEffect(() => localStorage.setItem('ssc_combo_fitToScreen', String(fitToScreen)), [fitToScreen]);
   const [scale, setScale] = useState(1);
   const [cardHeight, setCardHeight] = useState(0);
   const [isExporting, setIsExporting] = useState(false);
 
   // Theme States
   const [selectedThemeId, setSelectedThemeId] = useState<string>(() => {
-    const saved = localStorage.getItem('farming_app_combo_themeId');
+    const saved = localStorage.getItem('ssc_combo_themeId');
     if (saved === 'dynamic-surfer' || saved === 'dynamic-board') return 'dynamic-combo';
     return saved || 'light';
   });
-  useEffect(() => localStorage.setItem('farming_app_combo_themeId', selectedThemeId), [selectedThemeId]);
+  useEffect(() => localStorage.setItem('ssc_combo_themeId', selectedThemeId), [selectedThemeId]);
   const [isThemeModalOpen, setIsThemeModalOpen] = useState(false);
 
   const autoThemeMode: AutoThemeMode = 'vibrant';
 
   const [activeFont, setActiveFont] = useState<FontItem | null>(() => {
     try {
-      const saved = localStorage.getItem('farming_app_font_override');
+      const saved = localStorage.getItem('ssc_active_font');
       return saved ? JSON.parse(saved) : null;
     } catch {
       return null;
@@ -70,17 +70,17 @@ export function ComboCardGenerator({ scoreData, coinData, initialCombo }: { scor
   });
   useEffect(() => {
     if (activeFont) {
-      localStorage.setItem('farming_app_font_override', JSON.stringify(activeFont));
+      localStorage.setItem('ssc_active_font', JSON.stringify(activeFont));
     } else {
-      localStorage.removeItem('farming_app_font_override');
+      localStorage.removeItem('ssc_active_font');
     }
   }, [activeFont]);
 
   const [customThemes, setCustomThemes] = useState<CardTheme[]>(() => {
-    const saved = localStorage.getItem('farming_app_combo_customThemes');
+    const saved = localStorage.getItem('ssc_combo_customThemes');
     return saved ? JSON.parse(saved) : [];
   });
-  useEffect(() => localStorage.setItem('farming_app_combo_customThemes', JSON.stringify(customThemes)), [customThemes]);
+  useEffect(() => localStorage.setItem('ssc_combo_customThemes', JSON.stringify(customThemes)), [customThemes]);
 
   const [surferColors, setSurferColors] = useState<ExtractedColorSet | null>(null);
   const [boardColors, setBoardColors] = useState<ExtractedColorSet | null>(null);
@@ -93,40 +93,40 @@ export function ComboCardGenerator({ scoreData, coinData, initialCombo }: { scor
   // Combo Selection
   const [selectedSurferName, setSelectedSurferName] = useState<string>(() => {
     if (initialCombo?.surfer) return initialCombo.surfer;
-    return localStorage.getItem('farming_app_combo_surfer') || '';
+    return localStorage.getItem('ssc_combo_surfer') || 'Billy';
   });
-  useEffect(() => localStorage.setItem('farming_app_combo_surfer', selectedSurferName), [selectedSurferName]);
+  useEffect(() => localStorage.setItem('ssc_combo_surfer', selectedSurferName), [selectedSurferName]);
   const [selectedBoardName, setSelectedBoardName] = useState<string>(() => {
     if (initialCombo?.board) return initialCombo.board;
-    return localStorage.getItem('farming_app_combo_board') || '';
+    return localStorage.getItem('ssc_combo_board') || 'Pawesome';
   });
-  useEffect(() => localStorage.setItem('farming_app_combo_board', selectedBoardName), [selectedBoardName]);
+  useEffect(() => localStorage.setItem('ssc_combo_board', selectedBoardName), [selectedBoardName]);
   const [selectedCrew, setSelectedCrew] = useState<[string, string, string]>(() => {
     if (initialCombo?.crew) return initialCombo.crew;
-    const saved = localStorage.getItem('farming_app_combo_crew');
-    return saved ? JSON.parse(saved) : ['', '', ''];
+    const saved = localStorage.getItem('ssc_combo_crew');
+    return saved ? JSON.parse(saved) : ['Tricky', 'Ninja One', 'Prince K'];
   });
-  useEffect(() => localStorage.setItem('farming_app_combo_crew', JSON.stringify(selectedCrew)), [selectedCrew]);
+  useEffect(() => localStorage.setItem('ssc_combo_crew', JSON.stringify(selectedCrew)), [selectedCrew]);
   const [crewImageSrcs, setCrewImageSrcs] = useState<[string, string, string]>(['', '', '']);
 
   const [showCrew, setShowCrew] = useState(() => {
-    const saved = localStorage.getItem('farming_app_combo_showCrew');
+    const saved = localStorage.getItem('ssc_combo_showCrew');
     if (saved !== null) return saved === 'true';
     return true;
   });
-  useEffect(() => localStorage.setItem('farming_app_combo_showCrew', String(showCrew)), [showCrew]);
+  useEffect(() => localStorage.setItem('ssc_combo_showCrew', String(showCrew)), [showCrew]);
   const [showStats, setShowStats] = useState(() => {
-    const saved = localStorage.getItem('farming_app_combo_showStats');
+    const saved = localStorage.getItem('ssc_combo_showStats');
     if (saved !== null) return saved === 'true';
     return true;
   });
-  useEffect(() => localStorage.setItem('farming_app_combo_showStats', String(showStats)), [showStats]);
+  useEffect(() => localStorage.setItem('ssc_combo_showStats', String(showStats)), [showStats]);
   const [showPerks, setShowPerks] = useState(() => {
-    const saved = localStorage.getItem('farming_app_combo_showPerks');
+    const saved = localStorage.getItem('ssc_combo_showPerks');
     if (saved !== null) return saved === 'true';
     return true;
   });
-  useEffect(() => localStorage.setItem('farming_app_combo_showPerks', String(showPerks)), [showPerks]);
+  useEffect(() => localStorage.setItem('ssc_combo_showPerks', String(showPerks)), [showPerks]);
     const [isLoadingSurfer, setIsLoadingSurfer] = useState(false);
   const [isLoadingBoard, setIsLoadingBoard] = useState(false);
   const [isLoadingCrew, setIsLoadingCrew] = useState<[boolean, boolean, boolean]>([false, false, false]);

@@ -14,7 +14,7 @@ export const clearIDBCache = clear;
 
 export function isCacheEnabled(): boolean {
   try {
-    return localStorage.getItem('farming_app_use_cache') !== 'false';
+    return localStorage.getItem('ssc_use_cache') !== 'false';
   } catch (e) {
     return true;
   }

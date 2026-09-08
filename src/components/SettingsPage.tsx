@@ -18,7 +18,7 @@ export function SettingsPage({ isDark, setIsDark }: SettingsPageProps) {
 
   const toggleCache = (enabled: boolean) => {
     setCacheEnabled(enabled);
-    localStorage.setItem('farming_app_use_cache', enabled ? 'true' : 'false');
+    localStorage.setItem('ssc_use_cache', enabled ? 'true' : 'false');
     addToast(`Caching ${enabled ? 'enabled' : 'disabled'}.`);
   };
 
@@ -29,15 +29,26 @@ export function SettingsPage({ isDark, setIsDark }: SettingsPageProps) {
   };
 
   const clearLocalCache = () => {
-    const keysToRemove = [];
+    const keysToRemove: string[] = [];
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key && (key === 'combo_registry' || key.startsWith('combo_details_') || key.startsWith('combo_perks_'))) {
+      if (
+        key && 
+        (
+          key === 'combo_registry' || 
+          key.startsWith('combo_details_') || 
+          key.startsWith('combo_perks_') ||
+          key.startsWith('ssc_combo_') ||
+          key === 'ssc_active_font' ||
+          key === 'ssc_custom_fonts' ||
+          key === 'ssc_custom_google_fonts'
+        )
+      ) {
         keysToRemove.push(key);
       }
     }
     keysToRemove.forEach(key => localStorage.removeItem(key));
-    addToast(`Cleared ${keysToRemove.length} items from local cache.`);
+    addToast(`Cleared ${keysToRemove.length} local cache and combo settings items.`, 'success');
   };
 
   const clearImageCache = async () => {
@@ -162,9 +173,9 @@ export function SettingsPage({ isDark, setIsDark }: SettingsPageProps) {
           <div className="p-4 bg-[var(--theme-bg)] rounded-2xl flex flex-col gap-4">
             <div className="flex items-center gap-3 text-[var(--theme-fg)] opacity-80">
               <FileText size={20} />
-              <h3 className="font-semibold">Local Registry</h3>
+              <h3 className="font-semibold">Local Data</h3>
             </div>
-            <p className="text-sm opacity-60 flex-1">Combo registry and parsed surfer/board perks.</p>
+            <p className="text-sm opacity-60 flex-1">Combo registry, card settings, custom themes & fonts.</p>
             <button 
               onClick={clearLocalCache}
               className="w-full py-2 bg-[var(--theme-card)] border border-[var(--theme-border)] hover:bg-[var(--theme-fg)] hover:text-[var(--theme-bg)] rounded-xl font-semibold transition-colors text-sm"

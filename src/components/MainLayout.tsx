@@ -37,19 +37,19 @@ export function MainLayout() {
   const scrollPositions = useRef<Record<string, number>>({});
   
   const [isDark, setIsDark] = useState(() => {
-    const saved = localStorage.getItem('farming_app_theme');
+    const saved = localStorage.getItem('ssc_theme');
     if (saved) return saved === 'dark';
     return true; // Default to dark theme
   });
   
   const [isDeveloper, setIsDeveloper] = useState(() => {
-    return localStorage.getItem('farming_app_developer') === 'true';
+    return localStorage.getItem('ssc_contributor_mode') === 'true';
   });
   
   const toggleDeveloper = () => {
     const newDeveloperState = !isDeveloper;
     setIsDeveloper(newDeveloperState);
-    localStorage.setItem('farming_app_developer', String(newDeveloperState));
+    localStorage.setItem('ssc_contributor_mode', String(newDeveloperState));
     addToast(newDeveloperState ? t('mode.developer_unlocked', 'Developer mode unlocked') : 'Developer mode disabled', 'info');
   };
   const { addToast } = useToast();
@@ -111,7 +111,7 @@ export function MainLayout() {
   }, [location.pathname, navigate, isDeveloper]);
 
   useEffect(() => {
-    const savedLang = localStorage.getItem('farming_app_lang');
+    const savedLang = localStorage.getItem('ssc_lang');
     if (savedLang && i18n.language !== savedLang) {
       i18n.changeLanguage(savedLang);
     }
@@ -121,7 +121,7 @@ export function MainLayout() {
   
 
   useEffect(() => {
-    localStorage.setItem('farming_app_theme', isDark ? 'dark' : 'light');
+    localStorage.setItem('ssc_theme', isDark ? 'dark' : 'light');
     if (isDark) {
       document.documentElement.classList.add('dark');
     } else {
