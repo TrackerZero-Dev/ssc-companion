@@ -1,8 +1,9 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Star, Zap, CirclePlay, TrendingUp, User } from 'lucide-react';
 import { CardTheme } from '../../lib/themes';
-import { EntityDetails } from '../../utils/comboApi';
+import { EntityDetails, fetchEntityPerks, fetchDisabledCrewPerks, DisabledCrewPerk, Perk } from '../../utils/comboApi';
 import { injectFontStylesheet } from '../../lib/fonts';
+import { PerkCard } from './PerkCard';
 
 export interface ComboCardProps {
   cardRef: React.RefObject<HTMLDivElement | null>;
@@ -45,11 +46,46 @@ export function ComboCard({
   isLoadingBoard = false,
   isLoadingCrew = [false, false, false]
 }: ComboCardProps) {
+  const [hoveredCrewIndex, setHoveredCrewIndex] = useState<number | null>(null);
+  const [crewPerksMap, setCrewPerksMap] = useState<Record<string, { perks: Perk[]; loading: boolean }>>({});
+  const [disabledCrewPerks, setDisabledCrewPerks] = useState<DisabledCrewPerk[]>([]);
+
   useEffect(() => {
     if (theme.fontUrl) {
       injectFontStylesheet(theme.fontUrl);
     }
   }, [theme.fontUrl]);
+
+  useEffect(() => {
+    fetchDisabledCrewPerks()
+      .then(data => setDisabledCrewPerks(data))
+      .catch(err => console.warn('Could not load disabled crew perks:', err));
+  }, []);
+
+  const handleCrewHover = async (index: number, crewName: string) => {
+    setHoveredCrewIndex(index);
+    if (!crewName || crewName === 'Empty Slot') return;
+
+    if (!crewPerksMap[crewName] || crewPerksMap[crewName].perks.length === 0) {
+      setCrewPerksMap(prev => ({
+        ...prev,
+        [crewName]: { perks: [], loading: true }
+      }));
+
+      try {
+        const perks = await fetchEntityPerks(crewName);
+        setCrewPerksMap(prev => ({
+          ...prev,
+          [crewName]: { perks, loading: false }
+        }));
+      } catch {
+        setCrewPerksMap(prev => ({
+          ...prev,
+          [crewName]: { perks: [], loading: false }
+        }));
+      }
+    }
+  };
 
   return (
     <div
@@ -130,31 +166,72 @@ export function ComboCard({
             {/* Crew Portraits */}
             {showCrew && (
               <div className="grid grid-cols-3 gap-4">
-                {[0, 1, 2].map((i) => (
-                  <div 
-                    key={i} 
-                    className="flex flex-col items-center justify-center p-3 rounded-3xl backdrop-blur-md border h-32 shrink-0" 
-                    style={{ backgroundColor: theme.cardBg, borderColor: theme.borderColor }}
-                  >
-                    <div className="w-16 h-16 rounded-2xl overflow-hidden mb-2 bg-black/10 dark:bg-white/10 flex items-center justify-center border border-black/5 shadow-inner">
-                      {isLoadingCrew[i] ? (
-                        <div className="animate-pulse w-full h-full"><div className="w-full h-full" style={{ backgroundColor: theme.color, opacity: 0.1 }} /></div>
-                      ) : crewImageSrcs[i] ? (
-                        <img 
-                          src={crewImageSrcs[i]} 
-                          alt={crew[i]} 
-                          className="w-full h-full object-cover" 
-                          referrerPolicy="no-referrer"
-                        />
-                      ) : (
-                        <User size={24} className="opacity-20" />
+                {[0, 1, 2].map((i) => {
+                  const memberName = crew[i];
+                  const isHovered = hoveredCrewIndex === i;
+                  const crewData = memberName ? crewPerksMap[memberName] : undefined;
+
+                  return (
+                    <div 
+                      key={i} 
+                      onMouseEnter={() => handleCrewHover(i, memberName)}
+                      onMouseLeave={() => setHoveredCrewIndex(null)}
+                      onClick={() => handleCrewHover(i, memberName)}
+                      className="relative group cursor-pointer flex flex-col items-center justify-center p-3 rounded-3xl backdrop-blur-md border h-32 shrink-0 transition-all duration-200 hover:border-amber-400/60 hover:shadow-lg hover:-translate-y-0.5" 
+                      style={{ backgroundColor: theme.cardBg, borderColor: theme.borderColor }}
+                    >
+                      <div className="w-16 h-16 rounded-2xl overflow-hidden mb-2 bg-black/10 dark:bg-white/10 flex items-center justify-center border border-black/5 shadow-inner">
+                        {isLoadingCrew[i] ? (
+                          <div className="animate-pulse w-full h-full"><div className="w-full h-full" style={{ backgroundColor: theme.color, opacity: 0.1 }} /></div>
+                        ) : crewImageSrcs[i] ? (
+                          <img 
+                            src={crewImageSrcs[i]} 
+                            alt={memberName} 
+                            className="w-full h-full object-cover" 
+                            referrerPolicy="no-referrer"
+                          />
+                        ) : (
+                          <User size={24} className="opacity-20" />
+                        )}
+                      </div>
+                      <span className="text-xs font-bold uppercase tracking-wider opacity-80 text-center leading-tight truncate max-w-full px-1" style={{ fontFamily: 'inherit' }}>
+                        {memberName || 'Empty Slot'}
+                      </span>
+
+                      {/* Hover / Tap Perk Modal */}
+                      {isHovered && memberName && memberName !== 'Empty Slot' && (
+                        <div 
+                          className={`absolute mb-3 w-80 z-[100] animate-in fade-in zoom-in-95 duration-200 pointer-events-none rounded-3xl shadow-2xl overflow-visible ${
+                            i === 0 
+                              ? 'bottom-full left-0 origin-bottom-left' 
+                              : i === 2 
+                                ? 'bottom-full right-0 origin-bottom-right' 
+                                : 'bottom-full left-1/2 -translate-x-1/2 origin-bottom'
+                          }`}
+                        >
+                          <PerkCard 
+                            entityName={memberName} 
+                            perks={crewData?.perks || []} 
+                            isLoading={crewData?.loading} 
+                            theme={theme} 
+                            iconType="crew" 
+                            isPopover={true}
+                            disabledPerkNames={
+                              disabledCrewPerks
+                                .filter(d => {
+                                  const normD = d.surfer.toLowerCase().replace(/[\s_-]+/g, '');
+                                  const normM = memberName.toLowerCase().replace(/[\s_-]+/g, '');
+                                  return normD === normM;
+                                })
+                                .map(d => d.perkName)
+                            }
+                            className="shadow-2xl border-2 ring-1 ring-black/10 dark:ring-white/10 rounded-3xl"
+                          />
+                        </div>
                       )}
                     </div>
-                    <span className="text-xs font-bold uppercase tracking-wider opacity-80 text-center leading-tight truncate max-w-full px-1" style={{ fontFamily: 'inherit' }}>
-                      {crew[i] || 'Empty Slot'}
-                    </span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
 
@@ -239,79 +316,22 @@ export function ComboCard({
           {/* Right Column (Perks) */}
           {showPerks && (
             <div className={`flex flex-col gap-4 ${!autoAlign ? "h-full" : ""}`}>
-              <div 
-                className={`p-6 rounded-3xl backdrop-blur-md border flex flex-col gap-4 ${!autoAlign ? "grow" : ""}`}
-                style={{ backgroundColor: theme.cardBg, borderColor: theme.borderColor }}
-              >
-                <h3 className="font-bold text-xl flex items-center gap-2" style={{ fontFamily: 'inherit' }}>
-                  <Star size={20} className="shrink-0" /> <span className="truncate">{surfer.name}'s Perks</span>
-                </h3>
-                <div className="flex flex-col gap-4">
-                  {isLoadingSurfer ? (
-                    <div className="animate-pulse flex flex-col gap-4">
-                      <div className="flex flex-col gap-2">
-                        <div className="h-4 rounded w-1/3" style={{ backgroundColor: theme.color, opacity: 0.1 }}></div>
-                        <div className="h-3 rounded w-full" style={{ backgroundColor: theme.color, opacity: 0.1 }}></div>
-                        <div className="h-3 rounded w-5/6" style={{ backgroundColor: theme.color, opacity: 0.1 }}></div>
-                      </div>
-                      <div className="flex flex-col gap-2">
-                        <div className="h-4 rounded w-1/4" style={{ backgroundColor: theme.color, opacity: 0.1 }}></div>
-                        <div className="h-3 rounded w-full" style={{ backgroundColor: theme.color, opacity: 0.1 }}></div>
-                        <div className="h-3 rounded w-4/6" style={{ backgroundColor: theme.color, opacity: 0.1 }}></div>
-                      </div>
-                    </div>
-                  ) : surfer.perks.length > 0 ? surfer.perks.map((perk, i) => (
-                    <div key={i} className="flex flex-col gap-1 border-l-2 pl-3 transition-opacity duration-300" style={{ borderColor: theme.color }}>
-                      <span className="font-bold text-sm">{perk.name}</span>
-                      <span className="text-xs opacity-90 leading-relaxed">{perk.description}</span>
-                      {perk.levels && perk.levels.length > 0 && (
-                        <span className="text-[10px] uppercase font-bold tracking-wider mt-1 opacity-80">
-                          Max {perk.statLabel || 'Value'}: {perk.levels[perk.levels.length - 1]}
-                        </span>
-                      )}
-                    </div>
-                  )) : (
-                    <span className="text-sm opacity-60 italic">No perks found.</span>
-                  )}
-                </div>
-              </div>
-
-              <div 
-                className={`p-6 rounded-3xl backdrop-blur-md border flex flex-col gap-4 ${!autoAlign ? "grow" : ""}`}
-                style={{ backgroundColor: theme.cardBg, borderColor: theme.borderColor }}
-              >
-                <h3 className="font-bold text-xl flex items-center gap-2" style={{ fontFamily: 'inherit' }}>
-                  <Zap size={20} className="shrink-0" /> <span className="truncate">{board.name}'s Perks</span>
-                </h3>
-                <div className="flex flex-col gap-4">
-                  {isLoadingBoard ? (
-                    <div className="animate-pulse flex flex-col gap-4">
-                      <div className="flex flex-col gap-2">
-                        <div className="h-4 rounded w-1/3" style={{ backgroundColor: theme.color, opacity: 0.1 }}></div>
-                        <div className="h-3 rounded w-full" style={{ backgroundColor: theme.color, opacity: 0.1 }}></div>
-                        <div className="h-3 rounded w-5/6" style={{ backgroundColor: theme.color, opacity: 0.1 }}></div>
-                      </div>
-                      <div className="flex flex-col gap-2">
-                        <div className="h-4 rounded w-1/4" style={{ backgroundColor: theme.color, opacity: 0.1 }}></div>
-                        <div className="h-3 rounded w-full" style={{ backgroundColor: theme.color, opacity: 0.1 }}></div>
-                        <div className="h-3 rounded w-4/6" style={{ backgroundColor: theme.color, opacity: 0.1 }}></div>
-                      </div>
-                    </div>
-                  ) : board.perks.length > 0 ? board.perks.map((perk, i) => (
-                    <div key={i} className="flex flex-col gap-1 border-l-2 pl-3 transition-opacity duration-300" style={{ borderColor: theme.color }}>
-                      <span className="font-bold text-sm">{perk.name}</span>
-                      <span className="text-xs opacity-90 leading-relaxed">{perk.description}</span>
-                      {perk.levels && perk.levels.length > 0 && (
-                        <span className="text-[10px] uppercase font-bold tracking-wider mt-1 opacity-80">
-                          Max {perk.statLabel || 'Value'}: {perk.levels[perk.levels.length - 1]}
-                        </span>
-                      )}
-                    </div>
-                  )) : (
-                    <span className="text-sm opacity-60 italic">No perks found.</span>
-                  )}
-                </div>
-              </div>
+              <PerkCard 
+                entityName={surfer.name} 
+                perks={surfer.perks} 
+                isLoading={isLoadingSurfer} 
+                theme={theme} 
+                iconType="surfer" 
+                className={!autoAlign ? "grow" : ""}
+              />
+              <PerkCard 
+                entityName={board.name} 
+                perks={board.perks} 
+                isLoading={isLoadingBoard} 
+                theme={theme} 
+                iconType="board" 
+                className={!autoAlign ? "grow" : ""}
+              />
             </div>
           )}
         </div>
@@ -325,3 +345,4 @@ export function ComboCard({
     </div>
   );
 }
+

@@ -5,6 +5,17 @@ export const TTL_24H = 24 * 60 * 60 * 1000;
 // 48 hours in ms
 export const TTL_48H = 48 * 60 * 60 * 1000;
 
+export const CACHE_KEYS = {
+  COIN_DATA: 'fandom_coinData',
+  SCORE_DATA: 'fandom_scoreData',
+  DISABLED_CREW_PERKS: 'ssc_disabled_crew_perks',
+  COMBO_REGISTRY: 'combo_registry',
+  USE_CACHE: 'ssc_use_cache',
+  ACTIVE_FONT: 'ssc_active_font',
+  CUSTOM_FONTS: 'ssc_custom_fonts',
+  CUSTOM_GOOGLE_FONTS: 'ssc_custom_google_fonts',
+} as const;
+
 interface CacheItem<T> {
   data: T;
   timestamp: number;
@@ -14,7 +25,7 @@ export const clearIDBCache = clear;
 
 export function isCacheEnabled(): boolean {
   try {
-    return localStorage.getItem('ssc_use_cache') !== 'false';
+    return localStorage.getItem(CACHE_KEYS.USE_CACHE) !== 'false';
   } catch (e) {
     return true;
   }
@@ -39,6 +50,16 @@ export function setSessionCache<T>(key: string, data: T): void {
     sessionStorage.setItem(key, JSON.stringify(data));
   } catch (e) {
     console.warn(`Error setting sessionStorage for ${key}:`, e);
+  }
+}
+
+export function clearAllSessionCache(): void {
+  try {
+    sessionStorage.removeItem(CACHE_KEYS.COIN_DATA);
+    sessionStorage.removeItem(CACHE_KEYS.SCORE_DATA);
+    sessionStorage.removeItem(CACHE_KEYS.DISABLED_CREW_PERKS);
+  } catch (e) {
+    console.warn('Error clearing session cache:', e);
   }
 }
 
@@ -72,6 +93,39 @@ export function setLocalCache<T>(key: string, data: T): void {
   } catch (e) {
     console.warn(`Error setting localStorage for ${key}:`, e);
   }
+}
+
+// Sweep all expired local storage items to prevent orphaned records from leaking storage
+export function sweepExpiredLocalCache(ttl: number = TTL_24H): number {
+  let clearedCount = 0;
+  const now = new Date().getTime();
+  try {
+    const keysToCheck: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && (key.startsWith('combo_') || key.startsWith('ssc_'))) {
+        keysToCheck.push(key);
+      }
+    }
+
+    for (const key of keysToCheck) {
+      try {
+        const itemStr = localStorage.getItem(key);
+        if (itemStr) {
+          const item = JSON.parse(itemStr);
+          if (item && typeof item.timestamp === 'number' && now - item.timestamp > ttl) {
+            localStorage.removeItem(key);
+            clearedCount++;
+          }
+        }
+      } catch {
+        // Not a JSON CacheItem, skip
+      }
+    }
+  } catch (e) {
+    console.warn('Error sweeping expired local cache:', e);
+  }
+  return clearedCount;
 }
 
 // 3. IndexedDB Wrapper with TTL (Async)

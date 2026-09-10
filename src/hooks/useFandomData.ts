@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { fetchFandomData, parseCoinData, parseScoreData, CoinData, ScoreData } from '../utils/fandomApi';
 import { fetchComboRegistry } from '../utils/comboApi';
-import { getSessionCache, setSessionCache } from '../utils/cacheUtils';
+import { getSessionCache, setSessionCache, CACHE_KEYS } from '../utils/cacheUtils';
 
 export function useFandomData() {
   const [coinData, setCoinData] = useState<CoinData[]>([]);
@@ -14,8 +14,8 @@ export function useFandomData() {
       try {
         setLoading(true);
         
-        const cachedCoin = getSessionCache<CoinData[]>('fandom_coinData');
-        const cachedScore = getSessionCache<ScoreData[]>('fandom_scoreData');
+        const cachedCoin = getSessionCache<CoinData[]>(CACHE_KEYS.COIN_DATA);
+        const cachedScore = getSessionCache<ScoreData[]>(CACHE_KEYS.SCORE_DATA);
         
         // Preload combo registry in the background
         fetchComboRegistry().catch(console.error);
@@ -38,8 +38,8 @@ export function useFandomData() {
         setCoinData(parsedCoin);
         setScoreData(parsedScore);
         
-        setSessionCache('fandom_coinData', parsedCoin);
-        setSessionCache('fandom_scoreData', parsedScore);
+        setSessionCache(CACHE_KEYS.COIN_DATA, parsedCoin);
+        setSessionCache(CACHE_KEYS.SCORE_DATA, parsedScore);
         
       } catch (err: any) {
         setError(err.message || "Failed to load data");

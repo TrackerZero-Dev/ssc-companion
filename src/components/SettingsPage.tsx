@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Settings, Database, Trash2, Moon, Sun, RefreshCw, Image as ImageIcon, FileText } from 'lucide-react';
-import { isCacheEnabled, clearIDBCache } from '../utils/cacheUtils';
+import { isCacheEnabled, clearIDBCache, clearAllSessionCache, sweepExpiredLocalCache, CACHE_KEYS } from '../utils/cacheUtils';
 import { useToast } from '../contexts/ToastContext';
 
 interface SettingsPageProps {
@@ -14,17 +14,18 @@ export function SettingsPage({ isDark, setIsDark }: SettingsPageProps) {
 
   useEffect(() => {
     setCacheEnabled(isCacheEnabled());
+    // Sweep any expired local storage records on mount
+    sweepExpiredLocalCache();
   }, []);
 
   const toggleCache = (enabled: boolean) => {
     setCacheEnabled(enabled);
-    localStorage.setItem('ssc_use_cache', enabled ? 'true' : 'false');
+    localStorage.setItem(CACHE_KEYS.USE_CACHE, enabled ? 'true' : 'false');
     addToast(`Caching ${enabled ? 'enabled' : 'disabled'}.`);
   };
 
   const clearSessionCache = () => {
-    sessionStorage.removeItem('fandom_coinData');
-    sessionStorage.removeItem('fandom_scoreData');
+    clearAllSessionCache();
     addToast('Fandom session data cleared.');
   };
 
