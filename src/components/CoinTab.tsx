@@ -130,9 +130,9 @@ export function CoinTab({ data, loading, error, isDeveloper, onOpenComboCard }: 
         {d.outdated && (
           <div className="relative group/tooltip inline-flex items-center" onClick={(e) => e.stopPropagation()}>
             <AlertTriangle size={15} strokeWidth={2.5} className="text-amber-600 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300 transition-colors cursor-help" />
-            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-max px-2.5 py-1.5 rounded-lg bg-gray-900 dark:bg-gray-100 text-gray-50 dark:text-gray-900 text-xs font-semibold shadow-xl opacity-0 pointer-events-none group-hover/tooltip:opacity-100 transition-all scale-95 group-hover/tooltip:scale-100 z-50 origin-bottom">
+            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-max px-2.5 py-1.5 rounded-lg bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-50 ring-1 ring-black/10 dark:ring-white/10 text-xs font-semibold shadow-xl opacity-0 pointer-events-none group-hover/tooltip:opacity-100 transition-all scale-95 group-hover/tooltip:scale-100 z-50 origin-bottom">
               Combo stats are outdated
-              <div className="absolute top-full left-1/2 -translate-x-1/2 border-[5px] border-transparent border-t-gray-900 dark:border-t-gray-100"></div>
+              <div className="absolute top-full left-1/2 -translate-x-1/2 border-[5px] border-transparent border-t-gray-100 dark:border-t-gray-900"></div>
             </div>
           </div>
         )}

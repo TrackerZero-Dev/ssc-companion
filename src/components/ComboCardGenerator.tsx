@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { toPng } from 'html-to-image';
+import { domToPng } from 'modern-screenshot';
 import { ScoreData, CoinData } from '../utils/fandomApi';
 import { fetchComboRegistry, fetchEntityPerks, RegistryEntity, ComboRegistry, EntityDetails } from '../utils/comboApi';
 import { fetchBase64Image } from '../utils/imageUtils';
@@ -548,13 +548,19 @@ export function ComboCardGenerator({ scoreData, coinData, initialCombo }: { scor
       const targetWidth = showPerks ? 800 : 450;
       const targetHeight = targetNode.offsetHeight || (showPerks ? 600 : 480);
 
-      const dataUrl = await toPng(targetNode, {
-        cacheBust: true,
-        pixelRatio: 2,
+      const dataUrl = await domToPng(targetNode, {
+        scale: 2,
         quality: 1,
         width: targetWidth,
         height: targetHeight,
-        fontEmbedCSS: fontEmbedCSS || undefined,
+        fetch: {
+          bypassingCache: true,
+        },
+        font: fontEmbedCSS ? { cssText: fontEmbedCSS } : undefined,
+        features: {
+          copyScrollbar: false,
+          removeControlCharacter: true,
+        },
         style: {
           transform: 'none',
           transformOrigin: 'top left',

@@ -1,4 +1,4 @@
-import { getLocalCache, setLocalCache, getSessionCache, setSessionCache, CACHE_KEYS, TTL_24H } from './cacheUtils';
+import { getLocalCache, setLocalCache, TTL_24H } from './cacheUtils';
 import wtf from 'wtf_wikipedia';
 
 export interface Perk {
@@ -135,76 +135,4 @@ export async function fetchEntityPerks(name: string): Promise<Perk[]> {
   const perks = parsePerks(wikitext);
   setLocalCache(cacheKey, perks);
   return perks;
-}
-
-export interface DisabledCrewPerk {
-  surfer: string;
-  perkName: string;
-}
-
-export const KNOWN_DISABLED_CREW_PERKS: DisabledCrewPerk[] = [
-  { surfer: 'Billy', perkName: 'Double Bass' },
-  { surfer: 'Tricky', perkName: 'Money Bags' },
-  { surfer: 'V3ct0r', perkName: 'R4nd0m P0w3r-Up G3n3rat0r' },
-  { surfer: 'Prince K', perkName: 'Golden Opportunity' },
-  { surfer: 'Lucy', perkName: 'Spooky Blessing' },
-  { surfer: 'Ninja One', perkName: 'Like a Ghost' },
-  { surfer: 'Lilah', perkName: 'Mirror Lens' },
-  { surfer: 'Monique', perkName: 'Energy to Go' }
-];
-
-export function parseDisabledCrewPerks(wikitext: string): DisabledCrewPerk[] {
-  if (!wikitext) return [];
-
-  try {
-    const doc = wtf(wikitext);
-    const section = doc.sections().find(s =>
-      s.title().toLowerCase().includes('disabled crew perks')
-    );
-
-    if (!section) return [];
-
-    const tables = section.tables() as any[];
-    if (!tables || !Array.isArray(tables) || tables.length === 0) return [];
-
-    const table = tables[0];
-    const rows = (table.keyValue ? table.keyValue() : []) as Record<string, string>[];
-
-    const results: DisabledCrewPerk[] = [];
-    for (const row of rows) {
-      const surfer = (row['Surfer'] || Object.values(row)[0] || '').trim();
-      const perk = (row['Disabled Perk'] || Object.values(row)[1] || '').trim();
-
-      if (surfer && perk) {
-        results.push({
-          surfer,
-          perkName: perk
-        });
-      }
-    }
-
-    return results;
-  } catch (err) {
-    console.warn('wtf_wikipedia failed to parse disabled crew perks table:', err);
-    return [];
-  }
-}
-
-export async function fetchDisabledCrewPerks(): Promise<DisabledCrewPerk[]> {
-  const cached = getSessionCache<DisabledCrewPerk[]>(CACHE_KEYS.DISABLED_CREW_PERKS);
-  if (cached && Array.isArray(cached) && cached.length > 0) {
-    return cached;
-  }
-
-  try {
-    const wikitext = await fetchPageWikitext('Crew_Perks');
-    const parsed = parseDisabledCrewPerks(wikitext);
-    const finalData = parsed.length > 0 ? parsed : KNOWN_DISABLED_CREW_PERKS;
-
-    setSessionCache(CACHE_KEYS.DISABLED_CREW_PERKS, finalData);
-    return finalData;
-  } catch (e) {
-    console.error('Failed to fetch disabled crew perks from wiki:', e);
-    return KNOWN_DISABLED_CREW_PERKS;
-  }
 }

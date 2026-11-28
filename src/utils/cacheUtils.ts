@@ -8,7 +8,6 @@ export const TTL_48H = 48 * 60 * 60 * 1000;
 export const CACHE_KEYS = {
   COIN_DATA: 'fandom_coinData',
   SCORE_DATA: 'fandom_scoreData',
-  DISABLED_CREW_PERKS: 'ssc_disabled_crew_perks',
   COMBO_REGISTRY: 'combo_registry',
   USE_CACHE: 'ssc_use_cache',
   ACTIVE_FONT: 'ssc_active_font',
@@ -57,7 +56,6 @@ export function clearAllSessionCache(): void {
   try {
     sessionStorage.removeItem(CACHE_KEYS.COIN_DATA);
     sessionStorage.removeItem(CACHE_KEYS.SCORE_DATA);
-    sessionStorage.removeItem(CACHE_KEYS.DISABLED_CREW_PERKS);
   } catch (e) {
     console.warn('Error clearing session cache:', e);
   }

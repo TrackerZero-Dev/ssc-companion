@@ -239,7 +239,7 @@ const inlinedFontCssCache = new Map<string, string>();
 
 /**
  * Converts a font stylesheet's font file URLs (woff2/ttf) into inline base64 data URIs.
- * This guarantees SVG foreignObject in html-to-image renders fonts with 100% WYSIWYG fidelity.
+ * This guarantees SVG foreignObject in modern-screenshot renders fonts with 100% WYSIWYG fidelity.
  */
 export async function getEmbeddableFontCss(url?: string): Promise<string> {
   if (!url) return '';

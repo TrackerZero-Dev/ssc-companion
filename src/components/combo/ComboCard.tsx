@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Star, Zap, CirclePlay, TrendingUp, User } from 'lucide-react';
 import { CardTheme } from '../../lib/themes';
-import { EntityDetails, fetchEntityPerks, fetchDisabledCrewPerks, DisabledCrewPerk, Perk } from '../../utils/comboApi';
+import { EntityDetails, fetchEntityPerks, Perk } from '../../utils/comboApi';
 import { injectFontStylesheet } from '../../lib/fonts';
 import { PerkCard } from './PerkCard';
 
@@ -48,19 +48,12 @@ export function ComboCard({
 }: ComboCardProps) {
   const [hoveredCrewIndex, setHoveredCrewIndex] = useState<number | null>(null);
   const [crewPerksMap, setCrewPerksMap] = useState<Record<string, { perks: Perk[]; loading: boolean }>>({});
-  const [disabledCrewPerks, setDisabledCrewPerks] = useState<DisabledCrewPerk[]>([]);
 
   useEffect(() => {
     if (theme.fontUrl) {
       injectFontStylesheet(theme.fontUrl);
     }
   }, [theme.fontUrl]);
-
-  useEffect(() => {
-    fetchDisabledCrewPerks()
-      .then(data => setDisabledCrewPerks(data))
-      .catch(err => console.warn('Could not load disabled crew perks:', err));
-  }, []);
 
   const handleCrewHover = async (index: number, crewName: string) => {
     setHoveredCrewIndex(index);
@@ -216,15 +209,6 @@ export function ComboCard({
                             theme={theme} 
                             iconType="crew" 
                             isPopover={true}
-                            disabledPerkNames={
-                              disabledCrewPerks
-                                .filter(d => {
-                                  const normD = d.surfer.toLowerCase().replace(/[\s_-]+/g, '');
-                                  const normM = memberName.toLowerCase().replace(/[\s_-]+/g, '');
-                                  return normD === normM;
-                                })
-                                .map(d => d.perkName)
-                            }
                             className="shadow-2xl border-2 ring-1 ring-black/10 dark:ring-white/10 rounded-3xl"
                           />
                         </div>

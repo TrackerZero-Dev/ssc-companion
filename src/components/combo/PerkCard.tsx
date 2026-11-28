@@ -1,5 +1,5 @@
 import React from 'react';
-import { Star, Zap, User, Ban } from 'lucide-react';
+import { Star, Zap, User } from 'lucide-react';
 import { CardTheme } from '../../lib/themes';
 import { Perk } from '../../utils/comboApi';
 
@@ -12,7 +12,6 @@ export interface PerkCardProps {
   titleSuffix?: string;
   className?: string;
   isPopover?: boolean;
-  disabledPerkNames?: string[];
 }
 
 export function PerkCard({
@@ -23,8 +22,7 @@ export function PerkCard({
   iconType = 'surfer',
   titleSuffix = "'s Perks",
   className = '',
-  isPopover = false,
-  disabledPerkNames = []
+  isPopover = false
 }: PerkCardProps) {
   const renderIcon = () => {
     switch (iconType) {
@@ -167,43 +165,17 @@ export function PerkCard({
             </div>
           </div>
         ) : perks && perks.length > 0 ? (
-          perks.map((perk, i) => {
-            const normP = perk.name.toLowerCase().replace(/[\s_-]+/g, '');
-            const isDisabled = isPopover && disabledPerkNames.some(
-              dp => dp.toLowerCase().replace(/[\s_-]+/g, '') === normP
-            );
-
-            return (
-              <div 
-                key={i} 
-                className={`flex flex-col gap-1 border-l-2 pl-3 transition-all duration-300 ${
-                  isDisabled ? 'opacity-65' : ''
-                }`} 
-                style={{ borderColor: isDisabled ? '#ef4444' : theme.color }}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className={`font-bold text-sm leading-tight ${isDisabled ? 'line-through decoration-red-500/70' : ''}`}>
-                    {perk.name}
-                  </span>
-                  {isDisabled && (
-                    <span 
-                      className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-red-500/15 text-red-500 border border-red-500/30 whitespace-nowrap shrink-0"
-                      title="Disabled from randomized pool in Crew Perks"
-                    >
-                      <Ban size={10} className="stroke-[2.5]" />
-                      Disabled
-                    </span>
-                  )}
-                </div>
-                <span className="text-xs opacity-90 leading-relaxed">{perk.description}</span>
-                {perk.levels && perk.levels.length > 0 && (
-                  <span className="text-[10px] uppercase font-bold tracking-wider mt-1 opacity-80">
-                    Max {perk.statLabel || 'Value'}: {perk.levels[perk.levels.length - 1]}
-                  </span>
-                )}
-              </div>
-            );
-          })
+          perks.map((perk, i) => (
+            <div key={i} className="flex flex-col gap-1 border-l-2 pl-3" style={{ borderColor: theme.color }}>
+              <span className="font-bold text-sm leading-tight">{perk.name}</span>
+              <span className="text-xs opacity-90 leading-relaxed">{perk.description}</span>
+              {perk.levels && perk.levels.length > 0 && (
+                <span className="text-[10px] uppercase font-bold tracking-wider mt-1 opacity-80">
+                  Max {perk.statLabel || 'Value'}: {perk.levels[perk.levels.length - 1]}
+                </span>
+              )}
+            </div>
+          ))
         ) : (
           <span className="text-sm opacity-60 italic">No perks found.</span>
         )}
